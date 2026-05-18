@@ -1,0 +1,3103 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mise — statistiky preklírů</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root{
+    --paper:#f6f1e6;
+    --paper-2:#efe9da;
+    --bg:#f4f2ec;
+    --surface:#ffffff;
+    --surface-2:#fbfaf6;
+    --ink:#1a2238;
+    --ink-2:#2a3350;
+    --muted:#6c6a5e;
+    --subtle:#a09c8d;
+    --hair:rgba(26,34,56,0.10);
+    --hair-2:rgba(26,34,56,0.06);
+
+    --up:#1d4ed8;
+    --up-soft:#dbe5fa;
+    --down:#b91c3c;
+    --down-soft:#f6dde3;
+
+    --grid-minor:#dfe7ee;
+    --grid-mid:#c4d3e0;
+    --grid-major:#9ab1c4;
+
+    --gold:#a87b3c;
+    --gold-soft:#efe2ca;
+
+    --r-sm:6px;
+    --r-md:10px;
+    --r-lg:14px;
+  }
+
+  html,body,#root{height:100%;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
+  body{font-family:"Geist",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11";}
+  *{box-sizing:border-box;}
+
+  .mise{font-family:"Geist",ui-sans-serif,system-ui,sans-serif;color:var(--ink);background:var(--bg);height:100%;width:100%;overflow:hidden;display:flex;flex-direction:column;}
+  .mise .mono{font-family:"Geist Mono",ui-monospace,monospace;font-feature-settings:"tnum","zero";}
+  .mise h1,.mise h2,.mise h3,.mise h4{margin:0;font-weight:600;letter-spacing:-0.012em;}
+  .mise h1{font-size:24px;letter-spacing:-0.02em;}
+  .mise h2{font-size:18px;}
+  .mise h3{font-size:15px;}
+  .mise h4{font-size:13px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:0.08em;}
+  .mise p{margin:0;color:var(--muted);line-height:1.5;}
+
+  .topbar{
+    display:flex;align-items:center;gap:16px;
+    padding:10px 22px;border-bottom:1px solid var(--hair);
+    background:var(--surface);min-height:54px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-0.015em;cursor:pointer;user-select:none;}
+  .brand-mark{
+    width:28px;height:28px;border-radius:7px;background:var(--ink);
+    display:grid;place-items:center;color:var(--paper);font-family:"Geist Mono",monospace;font-size:13px;font-weight:600;
+    position:relative;overflow:hidden;
+  }
+  .brand-mark::before{
+    content:"";position:absolute;inset:0;
+    background-image:
+      linear-gradient(to right,rgba(246,241,230,.18) 1px,transparent 1px),
+      linear-gradient(to bottom,rgba(246,241,230,.18) 1px,transparent 1px);
+    background-size:5px 5px;
+  }
+  .brand-mark span{position:relative;z-index:1;}
+  .topbar-mid{flex:1;display:flex;align-items:center;gap:8px;min-width:0;}
+  .crumb{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;}
+  .crumb .sep{opacity:.4;}
+  .crumb b{color:var(--ink);font-weight:500;}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;
+    border-radius:999px;background:var(--surface-2);border:1px solid var(--hair);
+    font-size:12px;color:var(--ink-2);
+  }
+  .pill.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--up);}
+  .pill.warn.dot::before{background:var(--gold);}
+  .pill.down.dot::before{background:var(--down);}
+
+  .seg{
+    display:inline-flex;background:var(--surface-2);border:1px solid var(--hair);
+    border-radius:8px;padding:3px;gap:2px;
+  }
+  .seg button{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    font:500 13px/1 "Geist",sans-serif;color:var(--muted);
+    padding:6px 12px;border-radius:6px;letter-spacing:-0.005em;
+  }
+  .seg button.active{background:var(--ink);color:var(--paper);}
+  .seg.mono button{font-family:"Geist Mono",monospace;font-size:12px;}
+
+  .btn{
+    appearance:none;border:1px solid var(--hair);background:var(--surface);
+    border-radius:8px;padding:8px 14px;font:500 13px/1 "Geist",sans-serif;
+    color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+    transition:background .12s,border-color .12s,box-shadow .12s;
+  }
+  .btn:hover{background:var(--surface-2);}
+  .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .btn.primary:hover{background:#0f1730;}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2);}
+  .btn.ghost:hover{background:var(--hair-2);}
+  .btn.gold{background:var(--gold);color:#fff;border-color:var(--gold);}
+  .btn .ico{width:14px;height:14px;}
+  .btn.sm{padding:5px 10px;font-size:12px;}
+
+  .shell{display:flex;flex:1;min-height:0;}
+  .nav{
+    width:220px;border-right:1px solid var(--hair);background:var(--surface);
+    padding:14px 10px;display:flex;flex-direction:column;gap:2px;
+  }
+  .nav .grp{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--subtle);padding:14px 10px 6px;}
+  .nav a{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;
+    text-decoration:none;color:var(--ink-2);font-size:13.5px;font-weight:500;cursor:pointer;
+  }
+  .nav a:hover{background:var(--hair-2);}
+  .nav a.active{background:var(--ink);color:var(--paper);}
+  .nav a .ico{width:15px;height:15px;opacity:.8;}
+  .nav a.active .ico{opacity:1;}
+
+  .main{flex:1;min-width:0;overflow:hidden;display:flex;flex-direction:column;}
+  .pagehead{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    padding:18px 24px 14px;border-bottom:1px solid var(--hair);background:var(--surface);
+    gap:16px;
+  }
+  .pagehead .left{min-width:0;}
+  .pagehead .right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .pagehead .sub{color:var(--muted);font-size:13px;margin-top:2px;}
+
+  .card{
+    background:var(--surface);border:1px solid var(--hair);border-radius:var(--r-lg);
+  }
+  .card .hd{padding:14px 16px;border-bottom:1px solid var(--hair-2);display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .card .bd{padding:16px;}
+
+  .kpi{
+    background:var(--surface);border:1px solid var(--hair);border-radius:var(--r-md);
+    padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0;
+  }
+  .kpi .lbl{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);}
+  .kpi .val{font-family:"Geist Mono",monospace;font-size:26px;font-weight:500;letter-spacing:-0.02em;color:var(--ink);}
+  .kpi .val small{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px;}
+  .kpi .delta{font-size:12px;display:inline-flex;align-items:center;gap:4px;font-family:"Geist Mono",monospace;}
+  .kpi .delta.up{color:var(--up);}
+  .kpi .delta.down{color:var(--down);}
+
+  table.t{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;}
+  table.t th{
+    text-align:left;font-weight:500;color:var(--muted);font-size:11px;
+    text-transform:uppercase;letter-spacing:0.08em;padding:10px 14px;border-bottom:1px solid var(--hair);
+    background:var(--surface-2);position:sticky;top:0;
+  }
+  table.t td{padding:11px 14px;border-bottom:1px solid var(--hair-2);vertical-align:middle;}
+  table.t tr:last-child td{border-bottom:0;}
+  table.t tr:hover td{background:var(--surface-2);}
+  table.t td.num{font-family:"Geist Mono",monospace;text-align:right;font-feature-settings:"tnum";}
+  table.t td.muted{color:var(--muted);}
+
+  .ava{
+    width:30px;height:30px;border-radius:50%;background:var(--gold-soft);color:var(--gold);
+    display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;
+  }
+  .ava.lg{width:44px;height:44px;font-size:15px;}
+  .ava.xs{width:22px;height:22px;font-size:10px;}
+
+  .spark{display:block;}
+
+  .scrim{position:fixed;inset:0;background:rgba(20,24,40,0.32);backdrop-filter:blur(2px);display:grid;place-items:center;z-index:200;}
+  .modal{
+    width:min(880px,calc(100% - 48px));background:var(--surface);border-radius:var(--r-lg);
+    box-shadow:0 30px 80px rgba(20,30,60,.18),0 0 0 1px var(--hair);
+    overflow:hidden;display:flex;flex-direction:column;max-height:calc(100% - 48px);
+  }
+
+  .paper{
+    position:relative;background:var(--paper);
+    border:1px solid var(--hair);border-radius:8px;
+    overflow:hidden;
+  }
+  .paper.flat{background:var(--surface);}
+
+  .legend{display:flex;align-items:center;gap:18px;font-size:12px;color:var(--ink-2);}
+  .legend .sw{display:inline-flex;align-items:center;gap:6px;}
+  .legend .sw svg{flex:0 0 auto;}
+
+  .cap{color:var(--muted);font-size:12px;font-family:"Geist Mono",monospace;}
+
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);font-weight:500;}
+  .input,.select{
+    background:var(--surface-2);border:1px solid var(--hair);border-radius:7px;
+    padding:9px 11px;font:500 13px/1.2 "Geist",sans-serif;color:var(--ink);
+    width:100%;
+  }
+  .input.mono{font-family:"Geist Mono",monospace;}
+  .input:focus,.select:focus{outline:0;border-color:var(--ink);background:var(--surface);}
+  textarea.input{height:auto;min-height:64px;font-family:"Geist",sans-serif;line-height:1.4;}
+
+  .div{height:1px;background:var(--hair);margin:14px 0;}
+  .div.dotted{background:none;border-top:1px dashed var(--hair);}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500;}
+  .badge.up{background:var(--up-soft);color:var(--up);}
+  .badge.down{background:var(--down-soft);color:var(--down);}
+  .badge.neutral{background:var(--hair-2);color:var(--ink-2);}
+  .badge.gold{background:var(--gold-soft);color:var(--gold);}
+
+  /* ---------- Home / launcher ---------- */
+  .home-scroll{flex:1;overflow:auto;}
+  .home-wrap{
+    padding:28px 36px 56px;
+    display:flex;flex-direction:column;gap:28px;
+    max-width:1280px;width:100%;margin:0 auto;
+  }
+  .hero-card{
+    display:grid;grid-template-columns:1.15fr 1fr;gap:24px;
+    background:var(--paper);
+    border:1px solid var(--hair);
+    border-radius:16px;overflow:hidden;
+    min-height:300px;
+    background-image:
+      linear-gradient(to right,rgba(60,80,120,.07) 1px,transparent 1px),
+      linear-gradient(to bottom,rgba(60,80,120,.07) 1px,transparent 1px);
+    background-size:24px 24px;
+    position:relative;
+  }
+  .hero-left{padding:34px 38px;display:flex;flex-direction:column;}
+  .hero-right{padding:24px 32px 24px 0;display:flex;flex-direction:column;justify-content:flex-end;}
+  .hero-eyebrow{
+    font-family:"Geist Mono",monospace;font-size:11px;
+    letter-spacing:0.14em;color:var(--muted);text-transform:uppercase;
+  }
+  .hero-greet{
+    font-size:40px;line-height:1.08;letter-spacing:-0.028em;font-weight:600;
+    margin:14px 0 14px;color:var(--ink);
+  }
+  .hero-sub{
+    font-size:15px;line-height:1.55;color:var(--ink-2);max-width:560px;
+  }
+  .hero-sub b{font-weight:600;color:var(--ink);}
+  .hero-cta{display:flex;gap:10px;margin-top:auto;padding-top:22px;}
+  .hero-cap{
+    text-align:right;margin-top:8px;
+    font-family:"Geist Mono",monospace;font-size:11px;color:var(--muted);
+  }
+
+  .home-section-head{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin-bottom:14px;gap:16px;
+  }
+  .home-section-head h2{
+    font-size:18px;font-weight:600;letter-spacing:-0.012em;color:var(--ink);margin:0;
+  }
+  .home-section-head .sub{color:var(--muted);font-size:13px;margin-top:3px;}
+  .home-section-head .count{
+    font-family:"Geist Mono",monospace;font-size:11px;color:var(--muted);
+    letter-spacing:0.06em;
+  }
+  .home-grid{display:grid;gap:14px;}
+  .home-grid.cols-2{grid-template-columns:1fr 1fr;}
+  .home-grid.cols-4{grid-template-columns:repeat(4,1fr);}
+
+  .tile{
+    appearance:none;border:1px solid var(--hair);background:var(--surface);
+    border-radius:14px;padding:18px 18px 16px;text-align:left;cursor:pointer;
+    display:flex;flex-direction:column;min-height:200px;
+    font:inherit;color:var(--ink);
+    transition:transform .15s,box-shadow .15s,background .12s,border-color .12s;
+  }
+  .tile:hover{
+    transform:translateY(-1px);
+    box-shadow:0 6px 18px rgba(20,30,60,.08);
+    background:var(--surface-2);
+    border-color:rgba(26,34,56,0.18);
+  }
+  .tile.dark{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .tile.dark:hover{background:#0f1730;border-color:#0f1730;}
+
+  .tile-top{display:flex;align-items:flex-start;justify-content:space-between;}
+  .tile-icon{
+    width:36px;height:36px;border-radius:9px;background:var(--hair-2);
+    display:grid;place-items:center;color:var(--ink-2);
+  }
+  .tile.dark .tile-icon{background:rgba(246,241,230,.10);color:var(--paper);}
+  .tile-num{
+    font-family:"Geist Mono",monospace;font-size:11px;
+    color:var(--muted);letter-spacing:0.06em;
+  }
+  .tile.dark .tile-num{color:rgba(246,241,230,.45);}
+  .tile-title{font-size:17px;font-weight:600;letter-spacing:-0.012em;margin-top:14px;}
+  .tile-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-top:6px;}
+  .tile.dark .tile-desc{color:rgba(246,241,230,.65);}
+  .tile-spacer{flex:1;min-height:14px;}
+  .tile-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .tile-stat{font-family:"Geist Mono",monospace;font-size:11px;color:var(--muted);}
+  .tile.dark .tile-stat{color:rgba(246,241,230,.55);}
+  .tile-arrow{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--hair-2);display:grid;place-items:center;
+    color:var(--ink);font-size:13px;line-height:1;
+    transition:background .12s,transform .15s;
+  }
+  .tile:hover .tile-arrow{transform:translateX(2px);}
+  .tile.dark .tile-arrow{background:rgba(246,241,230,.14);color:var(--paper);}
+
+  /* ---------- My studies ---------- */
+  .ms-body{flex:1;min-height:0;overflow:auto;padding:18px 24px 28px;display:flex;flex-direction:column;gap:14px;}
+
+  .next-step{
+    display:flex;flex-direction:column;gap:14px;
+    padding:22px 24px 22px 28px;
+    background:linear-gradient(135deg,var(--gold-soft) 0%,var(--paper) 70%);
+    border:1px solid var(--gold);border-radius:14px;
+    position:relative;
+  }
+  .next-step::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold);border-radius:14px 0 0 14px;}
+  .next-step-head{display:flex;align-items:flex-start;gap:18px;}
+  .next-step-icon{
+    width:48px;height:48px;border-radius:12px;
+    background:var(--surface);border:1px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;color:var(--gold);
+    flex-shrink:0;
+  }
+  .next-step-head-text{flex:1;min-width:0;}
+  .next-step-eyebrow{
+    font-family:"Geist Mono",monospace;font-size:11px;
+    letter-spacing:0.12em;color:var(--gold);text-transform:uppercase;font-weight:500;
+    display:flex;align-items:center;gap:6px;
+  }
+  .next-step-title{font-size:20px;font-weight:600;letter-spacing:-0.015em;margin-top:4px;color:var(--ink);}
+  .next-step-cta{display:flex;gap:8px;flex-shrink:0;align-self:center;}
+  .next-step-progress{display:flex;align-items:center;gap:12px;max-width:640px;}
+  .next-step-progress-track{
+    flex:1;height:8px;background:rgba(168,123,60,.18);border-radius:4px;overflow:hidden;
+  }
+  .next-step-progress-fill{height:100%;background:var(--gold);border-radius:4px;}
+  .next-step-progress-label{font-family:"Geist Mono",monospace;font-size:11px;color:var(--ink-2);white-space:nowrap;}
+  .next-step-stats{
+    font-size:12.5px;color:var(--ink-2);
+    display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+  }
+  .next-step-stats b{color:var(--ink);font-weight:600;}
+  .next-step-stats .sep{color:var(--subtle);}
+  .next-step-desc{
+    margin:0;font-size:13.5px;line-height:1.55;color:var(--ink-2);
+    padding:10px 14px;background:rgba(255,255,255,0.45);border-radius:8px;
+    border-left:3px solid var(--gold);
+  }
+  .next-step-desc b{color:var(--ink);font-weight:600;}
+
+  .journey{position:relative;padding:8px 0 8px 36px;}
+  .journey::before{content:"";position:absolute;left:7px;top:18px;bottom:18px;width:2px;background:var(--hair);}
+  .step{
+    position:relative;padding:14px 18px 14px;margin-bottom:12px;
+    background:var(--surface);border:1px solid var(--hair);border-radius:10px;
+  }
+  .step:last-child{margin-bottom:0;}
+  .step::before{
+    content:"";position:absolute;left:-33px;top:18px;
+    width:16px;height:16px;border-radius:50%;
+    background:var(--surface);border:2px solid var(--subtle);
+    box-shadow:0 0 0 4px var(--bg);z-index:1;
+  }
+  .step.done::before{background:var(--ink);border-color:var(--ink);}
+  .step.in-progress::before{
+    background:var(--gold);border-color:var(--gold);
+    box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--gold-soft);
+  }
+  .step.planned::before{border-style:dashed;background:var(--surface);}
+  .step-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .step-name{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;letter-spacing:-0.012em;color:var(--ink);}
+  .step-meta{font-family:"Geist Mono",monospace;font-size:11.5px;color:var(--muted);white-space:nowrap;}
+  .step-win{
+    margin-top:10px;font-size:13.5px;color:var(--ink-2);line-height:1.6;
+    border-left:3px solid var(--gold);padding:2px 0 2px 12px;font-style:italic;
+  }
+  .step-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;}
+
+  /* ---------- Preclear chip (entry modal) ---------- */
+  .pc-chip{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:4px 6px 4px 5px;
+    background:var(--surface);border:1px solid var(--hair);border-radius:999px;
+    font-size:13px;font-weight:500;color:var(--ink);
+  }
+  .pc-chip .chip-x{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    width:20px;height:20px;border-radius:50%;
+    display:grid;place-items:center;color:var(--muted);
+    margin-left:-2px;
+  }
+  .pc-chip .chip-x:hover{background:var(--hair-2);color:var(--ink);}
+  .pc-pair-hint{
+    display:flex;align-items:center;gap:6px;margin-top:8px;
+    font-size:12px;color:var(--ink-2);
+    padding:6px 10px;background:var(--gold-soft);border-radius:6px;
+  }
+
+  /* ---------- Settings shell ---------- */
+  .settings-shell{flex:1;min-height:0;display:grid;grid-template-columns:220px 1fr;gap:0;}
+  .settings-nav{
+    border-right:1px solid var(--hair);
+    padding:14px 8px;display:flex;flex-direction:column;gap:2px;
+    background:var(--surface);overflow:auto;
+  }
+  .settings-nav a{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;
+    text-decoration:none;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;
+    transition:background .12s,color .12s;
+  }
+  .settings-nav a:hover{background:var(--hair-2);}
+  .settings-nav a.active{background:var(--ink);color:var(--paper);}
+  .settings-nav a.active .ico{opacity:1;}
+  .settings-scroll{overflow:auto;}
+  .settings-content{
+    padding:22px 32px 32px;
+    display:flex;flex-direction:column;gap:18px;
+  }
+
+  /* ---------- User mgmt ---------- */
+  .modal-sm{width:min(520px,calc(100% - 48px));}
+  .user-menu-wrap{position:relative;display:inline-block;}
+  .user-menu{
+    position:absolute;top:100%;right:0;margin-top:4px;
+    background:var(--surface);border-radius:8px;
+    box-shadow:0 8px 28px rgba(20,30,60,.18),0 0 0 1px var(--hair-2);
+    padding:4px;min-width:180px;z-index:20;
+  }
+  .user-menu button{
+    display:flex;align-items:center;gap:8px;
+    width:100%;padding:7px 10px;border:0;background:transparent;
+    border-radius:5px;font:500 13px/1.2 "Geist",sans-serif;
+    color:var(--ink);cursor:pointer;text-align:left;
+    transition:background .12s;white-space:nowrap;
+  }
+  .user-menu button:hover{background:var(--hair-2);}
+  .user-menu hr{border:0;border-top:1px solid var(--hair);margin:4px 2px;}
+  .user-menu button.danger{color:var(--down);}
+  .user-menu button.danger:hover{background:var(--down-soft);}
+
+  .role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+  .role-card{
+    border:1px solid var(--hair);border-radius:10px;padding:14px 16px;
+    background:var(--surface);display:flex;flex-direction:column;gap:8px;
+  }
+  .role-card.gold{
+    border-color:var(--gold);
+    background:linear-gradient(to bottom,var(--gold-soft) 0%,var(--surface) 36%);
+  }
+  .role-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .role-card-name{font-weight:600;font-size:14px;color:var(--ink);}
+  .role-card-perms ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;}
+  .role-card-perms li{font-size:12.5px;color:var(--ink-2);line-height:1.5;}
+
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+/* ============================================================
+   i18n
+   ============================================================ */
+const I18N = {
+  cs: {
+    app: "Mise",
+    tagline: "Statistiky preklírů",
+    today: "Dnes", day: "Den", week: "Týden", month: "Měsíc", year: "Rok", custom: "Vlastní",
+    dashboard: "Přehled kurzovky", preclears: "Preklíři", schedule: "Rozvrh kurzovky", comparison: "Porovnání",
+    settings: "Nastavení", users: "Uživatelé", myStudies: "Mé studium",
+    studyPoints: "Studijní body", pointsPerHour: "Body / hodinu",
+    pointsShort: "bodů", pointsPerHourShort: "b/h",
+    totalDay: "Celkem za den", perHour: "Přepočet na hodinu",
+    trend: "Trend", avg: "Průměr", bestDay: "Nejlepší den", daysInMission: "Dní v misi", period: "Období",
+    newEntry: "Nový denní záznam", date: "Datum", arrived: "Příchod", left: "Odchod",
+    totalPoints: "Celkový počet bodů", course: "Kurz / akce", supervisor: "Supervisor", notes: "Poznámka",
+    save: "Uložit záznam", cancel: "Zrušit",
+    timeInMission: "Čas v misi", breaks: "Přestávky", netTime: "Čistý čas", calculatedPph: "Spočítané body/hod",
+    scheduleHelp: "Nastavte dopolední a odpolední bloky kurzovky pro každý den. Přestávky se automaticky odečítají z času v misi.",
+    morningBlock: "Dopolední blok", afternoonBlock: "Odpolední blok", closed: "Zavřeno", addBreak: "Přidat přestávku",
+    rising: "Stoupající", falling: "Klesající", flat: "Setrvalý",
+    actions: "Akce", addEntry: "Přidat záznam", open: "Otevřít", edit: "Upravit", print: "Tisk milimetráku",
+    export: "Export", filter: "Filtr", search: "Hledat",
+    mission: "Mise", courseRoom: "Kurzovní místnost", you: "Vy", backToList: "Zpět na seznam",
+    legendCross: "křížek · celkové body za den",
+    legendCircle: "kolečko · body přepočtené na hodinu",
+    legendUp: "spojnice modrá — trend stoupá",
+    legendDown: "spojnice červená — trend klesá",
+  },
+  en: {
+    app: "Mise",
+    tagline: "Preclear statistics",
+    today: "Today", day: "Day", week: "Week", month: "Month", year: "Year", custom: "Custom",
+    dashboard: "Mission overview", preclears: "Preclears", schedule: "Course room schedule", comparison: "Compare",
+    settings: "Settings", users: "Users", myStudies: "My studies",
+    studyPoints: "Study points", pointsPerHour: "Points / hour",
+    pointsShort: "pts", pointsPerHourShort: "p/h",
+    totalDay: "Total per day", perHour: "Per-hour rate",
+    trend: "Trend", avg: "Average", bestDay: "Best day", daysInMission: "Days attended", period: "Period",
+    newEntry: "New daily entry", date: "Date", arrived: "Arrived", left: "Left",
+    totalPoints: "Total study points", course: "Course / action", supervisor: "Supervisor", notes: "Notes",
+    save: "Save entry", cancel: "Cancel",
+    timeInMission: "Time on premises", breaks: "Breaks", netTime: "Net study time", calculatedPph: "Calculated points/hour",
+    scheduleHelp: "Define morning and afternoon blocks for each weekday. Breaks are auto-deducted from net study time.",
+    morningBlock: "Morning block", afternoonBlock: "Afternoon block", closed: "Closed", addBreak: "Add break",
+    rising: "Rising", falling: "Falling", flat: "Flat",
+    actions: "Actions", addEntry: "Add entry", open: "Open", edit: "Edit", print: "Print grid paper",
+    export: "Export", filter: "Filter", search: "Search",
+    mission: "Mission", courseRoom: "Course room", you: "You", backToList: "Back to list",
+    legendCross: "cross · total daily points",
+    legendCircle: "circle · points per hour",
+    legendUp: "blue line — trend rising",
+    legendDown: "red line — trend falling",
+  },
+};
+
+const LangCtx = React.createContext("cs");
+const NavCtx  = React.createContext({
+  screen: "dashboard", setScreen: () => {},
+  selectedPreclearId: "p1", setSelectedPreclearId: () => {},
+  openPreclear: () => {},
+  openEntry: () => {},
+  lang: "cs", setLang: () => {},
+});
+function useT()   { return I18N[React.useContext(LangCtx)] || I18N.cs; }
+function useNav() { return React.useContext(NavCtx); }
+
+/* ============================================================
+   Helpers + sample data
+   ============================================================ */
+function pad(n){ return String(n).length >= 2 ? String(n) : ("0" + n); }
+
+function buildSampleSeries(seed = 1, baseLine = 800) {
+  let s = seed;
+  const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  const series = [];
+  const today = new Date(2026, 4, 18);
+  const offsets = [27, 25, 24, 22, 21, 18, 17, 15, 14, 11, 10, 8, 5, 3, 1];
+  let prevTotal = 2400 + Math.floor(rnd() * 800);
+  let prevPph = baseLine;
+  offsets.forEach((d, i) => {
+    const date = new Date(today); date.setDate(date.getDate() - d);
+    const delta = (rnd() - 0.4) * 1400;
+    let total = Math.max(1200, Math.min(6800, prevTotal + delta));
+    if (i === 6) total = 2200;
+    if (i === 10) total = 5400;
+    if (i === 13) total = 6200;
+    total = Math.round(total / 100) * 100;
+    const hours = 3 + rnd() * 4.5;
+    const pph = Math.round(total / hours / 50) * 50;
+    const inH = 8 + Math.floor(rnd() * 2);
+    const inM = [0, 15, 30, 45][Math.floor(rnd() * 4)];
+    const outH = inH + Math.round(hours + 1.5);
+    const outM = [0, 15, 30, 45][Math.floor(rnd() * 4)];
+    series.push({
+      date,
+      totalPoints: total,
+      perHour: Math.max(80, Math.min(1900, pph)),
+      arrived: pad(inH) + ":" + pad(inM),
+      left:    pad(outH) + ":" + pad(outM),
+      breaks: 60,
+      course: ["Self-Analysis","HQS","Student Hat","Pro TR's"][Math.floor(rnd() * 4)],
+      supervisor: ["T. Novák","J. Novotný"][Math.floor(rnd() * 2)],
+    });
+    prevTotal = total; prevPph = pph;
+  });
+  return series;
+}
+
+const PRECLEARS = [
+  { id: "p1", name: "Jana Procházková", initials: "JP", course: "Self-Analysis", supervisor: "T. Novák", status: "up" },
+  { id: "p2", name: "Petr Svoboda",     initials: "PS", course: "HQS",            supervisor: "T. Novák", status: "up" },
+  { id: "p3", name: "Tomáš Dvořák",     initials: "TD", course: "Student Hat",    supervisor: "J. Novotný", status: "down" },
+  { id: "p4", name: "Eva Horáková",     initials: "EH", course: "Pro TR's",       supervisor: "J. Novotný", status: "flat" },
+  { id: "p5", name: "Lukáš Beneš",      initials: "LB", course: "Self-Analysis", supervisor: "T. Novák", status: "up" },
+  { id: "p6", name: "Klára Marková",    initials: "KM", course: "HQS",            supervisor: "J. Novotný", status: "down" },
+];
+
+const SAMPLE_SERIES = buildSampleSeries(7, 900);
+
+function formatDateCs(d, opts = {}) {
+  const dd = pad(d.getDate());
+  const mm = pad(d.getMonth() + 1);
+  const yy = d.getFullYear();
+  if (opts.short) return dd + "." + mm + ".";
+  if (opts.full)  return dd + "." + mm + "." + yy;
+  return dd + "." + mm;
+}
+function weekday(d, short = true) {
+  const days = short ? ["ne","po","út","st","čt","pá","so"] : ["neděle","pondělí","úterý","středa","čtvrtek","pátek","sobota"];
+  return days[d.getDay()];
+}
+
+function periodStats(series) {
+  if (!series.length) return { avg: 0, best: 0, days: 0, last: 0, deltaPct: 0 };
+  const totals = series.map(s => s.totalPoints);
+  const avg = Math.round(totals.reduce((a,b)=>a+b,0) / series.length);
+  const best = Math.max.apply(null, totals);
+  const last = series[series.length - 1].totalPoints;
+  const prev = series.length >= 2 ? series[series.length - 2].totalPoints : last;
+  const deltaPct = prev ? Math.round((last - prev) / prev * 100) : 0;
+  const tail = series.slice(-3).map(s => s.totalPoints);
+  const trend = tail[tail.length-1] > tail[0] ? "up" : tail[tail.length-1] < tail[0] ? "down" : "flat";
+  return { avg, best, days: series.length, last, deltaPct, trend };
+}
+
+function computeNetMinutes(arrived, left, breaks){
+  const [aH, aM] = arrived.split(":").map(Number);
+  const [lH, lM] = left.split(":").map(Number);
+  return Math.max(0, (lH*60+lM) - (aH*60+aM) - breaks);
+}
+function fmtMinutes(m){
+  const h = Math.floor(m/60), mm = m%60;
+  return h + ":" + (mm < 10 ? "0" + mm : "" + mm);
+}
+
+/* ============================================================
+   Atoms
+   ============================================================ */
+function Icon({ name, size = 16, stroke = 1.6, style }) {
+  const paths = {
+    grid:      <g><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></g>,
+    users:     <g><circle cx="9" cy="9" r="3.2"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><circle cx="17" cy="10" r="2.5"/><path d="M14.5 19c.4-2 2.5-3.5 5-3.5"/></g>,
+    calendar:  <g><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></g>,
+    chart:     <g><path d="M4 20V8M10 20V4M16 20v-8M22 20H2"/></g>,
+    settings:  <g><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g>,
+    plus:      <g><path d="M12 5v14M5 12h14"/></g>,
+    download:  <g><path d="M12 4v12M6 11l6 5 6-5M4 20h16"/></g>,
+    printer:   <g><path d="M7 9V4h10v5M7 18H4v-7h16v7h-3M7 15h10v6H7z"/></g>,
+    search:    <g><circle cx="11" cy="11" r="6.5"/><path d="M16.2 16.2L20 20"/></g>,
+    filter:    <g><path d="M4 5h16l-6 8v6l-4-2v-4z"/></g>,
+    arrowR:    <g><path d="M5 12h14M13 6l6 6-6 6"/></g>,
+    arrowU:    <g><path d="M12 19V5M6 11l6-6 6 6"/></g>,
+    arrowD:    <g><path d="M12 5v14M6 13l6 6 6-6"/></g>,
+    clock:     <g><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g>,
+    user:      <g><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></g>,
+    dots:      <g><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></g>,
+    house:     <g><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z"/></g>,
+    book:      <g><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></g>,
+    check:     <g><path d="M5 12l4 4 10-10"/></g>,
+    x:         <g><path d="M6 6l12 12M18 6L6 18"/></g>,
+    chevR:     <g><path d="M9 6l6 6-6 6"/></g>,
+    chevD:     <g><path d="M6 9l6 6 6-6"/></g>,
+    pencil:    <g><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></g>,
+    trash:     <g><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g>,
+    eye:       <g><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></g>,
+    coffee:    <g><path d="M4 8h13v6a4 4 0 01-4 4H8a4 4 0 01-4-4zM17 10h2a2 2 0 010 4h-2M8 3v2M11 3v2M14 3v2"/></g>,
+    target:    <g><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></g>,
+  };
+  return (
+    <svg className="ico" viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor"
+         strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={style}>
+      {paths[name]}
+    </svg>
+  );
+}
+
+function BrandMark({ size = 28 }) {
+  return (
+    <div className="brand-mark" style={{ width: size, height: size, borderRadius: size * 0.25 }}>
+      <span>M</span>
+    </div>
+  );
+}
+
+function Topbar({ active = "dashboard" }) {
+  const t = useT();
+  const nav = useNav();
+  const selP = PRECLEARS.find(x => x.id === nav.selectedPreclearId) || PRECLEARS[0];
+  const crumbs = {
+    home:        [t.dashboard],
+    dashboard:   [t.dashboard],
+    preclears:   [t.preclears],
+    preclear:    [t.preclears, selP.name],
+    "my-studies":[t.myStudies],
+    schedule:    [t.schedule],
+    comparison:  [t.comparison],
+    settings:    [t.settings],
+    entry:       [t.preclears, selP.name, t.newEntry],
+  }[active] || [];
+  return (
+    <header className="topbar">
+      <div className="brand" onClick={() => nav.setScreen("home")} title="Domů">
+        <BrandMark/>
+        <div>{t.app}<span style={{color:"var(--muted)",fontWeight:400,marginLeft:8,fontSize:13}}>{t.tagline}</span></div>
+      </div>
+      <div className="topbar-mid">
+        <div className="crumb" style={{marginLeft:16}}>
+          {crumbs.map((c,i)=> (
+            <React.Fragment key={i}>
+              {i>0 && <span className="sep">/</span>}
+              <span style={i===crumbs.length-1?{color:"var(--ink)",fontWeight:500}:null}>{c}</span>
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
+        <div className="seg mono">
+          <button className={nav.lang==="cs"?"active":""} onClick={()=>nav.setLang("cs")}>CS</button>
+          <button className={nav.lang==="en"?"active":""} onClick={()=>nav.setLang("en")}>EN</button>
+        </div>
+        <div className="pill"><span className="mono" style={{fontSize:11,color:"var(--muted)"}}>Mise Brno</span></div>
+        <div className="ava">TN</div>
+      </div>
+    </header>
+  );
+}
+
+function SideNav({ active = "dashboard" }) {
+  const t = useT();
+  const nav = useNav();
+  const items = [
+    { id: "dashboard",  icon: "house",    label: t.dashboard },
+    { id: "preclears",  icon: "users",    label: t.preclears, badge: "12" },
+    { id: "schedule",   icon: "calendar", label: t.schedule },
+    { id: "comparison", icon: "chart",    label: t.comparison },
+  ];
+  const items2 = [
+    { id: "settings",   icon: "settings", label: t.settings },
+  ];
+  return (
+    <nav className="nav">
+      <div className="grp">{t.mission}</div>
+      {items.map(i => (
+        <a key={i.id} className={active===i.id?"active":""} onClick={()=>nav.setScreen(i.id)}>
+          <Icon name={i.icon} size={15}/>
+          <span style={{flex:1}}>{i.label}</span>
+          {i.badge && <span style={{fontSize:11,fontFamily:"Geist Mono",color:active===i.id?"rgba(246,241,230,.7)":"var(--subtle)"}}>{i.badge}</span>}
+        </a>
+      ))}
+      <div className="grp">{t.settings}</div>
+      {items2.map(i => (
+        <a key={i.id} className={active===i.id?"active":""} onClick={()=>nav.setScreen(i.id === "users" ? "settings" : i.id)}>
+          <Icon name={i.icon} size={15}/>
+          <span style={{flex:1}}>{i.label}</span>
+        </a>
+      ))}
+      <div style={{flex:1}}/>
+      <div style={{padding:"10px 8px",borderTop:"1px solid var(--hair)",marginTop:8,display:"flex",alignItems:"center",gap:9}}>
+        <div className="ava xs">TN</div>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{fontSize:12,fontWeight:500,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>Tomáš Novák</div>
+          <div style={{fontSize:11,color:"var(--muted)"}}>Supervisor</div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+function Seg({ items, value, onChange, mono = false }) {
+  return (
+    <div className={"seg" + (mono ? " mono" : "")}>
+      {items.map(it => {
+        const k = it.id != null ? it.id : it;
+        const lbl = it.label != null ? it.label : it;
+        return (
+          <button key={k} className={value === k ? "active" : ""} onClick={() => onChange && onChange(k)}>{lbl}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Kpi({ lbl, val, sub, delta }) {
+  return (
+    <div className="kpi">
+      <div className="lbl">{lbl}</div>
+      <div className="val">{val}{sub && <small>{sub}</small>}</div>
+      {delta && (
+        <div className={"delta " + delta.kind}>
+          <Icon name={delta.kind === "up" ? "arrowU" : "arrowD"} size={11}/>
+          {delta.val}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Stat({ lbl, val }) {
+  return (
+    <div>
+      <div style={{fontSize:10.5,textTransform:"uppercase",letterSpacing:"0.08em",color:"var(--muted)"}}>{lbl}</div>
+      <div className="mono" style={{fontSize:18,fontWeight:500,marginTop:2}}>{val}</div>
+    </div>
+  );
+}
+
+function CrossGlyph() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16">
+      <line x1="3" y1="3" x2="13" y2="13" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round"/>
+      <line x1="3" y1="13" x2="13" y2="3" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round"/>
+    </svg>
+  );
+}
+function CircleGlyph() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="5" fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.8"/>
+    </svg>
+  );
+}
+
+function BigStat({ lbl, val, sub, glyph, trend }) {
+  return (
+    <div style={{padding:14,border:"1px solid var(--hair)",borderRadius:10,background:"var(--surface-2)"}}>
+      <div style={{display:"flex",alignItems:"center",gap:8}}>
+        {glyph}
+        <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:"0.08em",color:"var(--muted)"}}>{lbl}</div>
+      </div>
+      <div className="mono" style={{fontSize:26,fontWeight:500,marginTop:6,letterSpacing:"-0.02em"}}>
+        {val}<small style={{fontSize:12,fontWeight:400,color:"var(--muted)",marginLeft:4}}>{sub}</small>
+      </div>
+      {trend && (
+        <Icon name={trend==="up"?"arrowU":"arrowD"} size={12}
+              style={{color: trend==="up"?"var(--up)":"var(--down)"}}/>
+      )}
+    </div>
+  );
+}
+
+function KV({ lbl, val, big }) {
+  return (
+    <div>
+      <div style={{fontSize:10.5,textTransform:"uppercase",letterSpacing:"0.08em",color:"var(--muted)"}}>{lbl}</div>
+      <div className="mono" style={{fontSize: big ? 18 : 14,fontWeight:500,marginTop:2}}>{val}</div>
+    </div>
+  );
+}
+
+function TimeBar({ arrived, left, breaks }) {
+  const [aH, aM] = arrived.split(":").map(Number);
+  const [lH, lM] = left.split(":").map(Number);
+  const start = aH * 60 + aM;
+  const end = lH * 60 + lM;
+  const dayStart = 7 * 60, dayEnd = 19 * 60;
+  const span = dayEnd - dayStart;
+  const left1 = ((start - dayStart) / span) * 100;
+  const width = ((end - start) / span) * 100;
+  const brkLeft = left1 + (width / 2) - (breaks/span)*100/2;
+  const brkW = (breaks/span)*100;
+  return (
+    <div style={{position:"relative",height:30,background:"var(--surface-2)",border:"1px solid var(--hair)",borderRadius:6,overflow:"hidden"}}>
+      <div style={{position:"absolute",left:left1+"%",width:width+"%",top:0,bottom:0,background:"var(--ink)",color:"var(--paper)",fontSize:10,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Geist Mono,monospace"}}>
+        {arrived}  →  {left}
+      </div>
+      <div style={{position:"absolute",left:brkLeft+"%",width:brkW+"%",top:0,bottom:0,background:"var(--gold)",opacity:.85}}/>
+      {[8,10,12,14,16,18].map(h => (
+        <div key={h} style={{position:"absolute",left:((h*60-dayStart)/span)*100+"%",top:0,bottom:0,borderLeft:"1px dashed rgba(255,255,255,0.25)"}}>
+          <span style={{position:"absolute",top:-14,fontSize:9,fontFamily:"Geist Mono,monospace",color:"var(--subtle)",transform:"translateX(-50%)"}}>{h}:00</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ============================================================
+   Graph paper — the centerpiece
+   ============================================================ */
+function GraphPaper({
+  series = SAMPLE_SERIES,
+  width = 880, height = 460,
+  leftMin = 0, leftMax = 7000,
+  rightMin = 0, rightMax = 2000,
+  compact = false,
+  flat = false,
+  highlightIndex = null,
+}) {
+  const t = useT();
+  const padL = compact ? 56 : 64;
+  const padR = compact ? 60 : 72;
+  const padT = compact ? 18 : 28;
+  const padB = compact ? 42 : 56;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+
+  const cellsX = 14, cellsY = 7;
+  const cmX = plotW / cellsX;
+  const cmY = plotH / cellsY;
+
+  const N = series.length;
+  const xs = series.map((_, i) => padL + ((i + 0.5) / N) * plotW);
+
+  const yLeft  = v => padT + plotH - ((v - leftMin)  / (leftMax  - leftMin))  * plotH;
+  const yRight = v => padT + plotH - ((v - rightMin) / (rightMax - rightMin)) * plotH;
+
+  const segs = [];
+  for (let i = 1; i < N; i++) {
+    const a = series[i - 1], b = series[i];
+    segs.push({
+      kind: "total",
+      x1: xs[i - 1], y1: yLeft(a.totalPoints),
+      x2: xs[i],     y2: yLeft(b.totalPoints),
+      up: b.totalPoints >= a.totalPoints,
+    });
+    segs.push({
+      kind: "pph",
+      x1: xs[i - 1], y1: yRight(a.perHour),
+      x2: xs[i],     y2: yRight(b.perHour),
+      up: b.perHour >= a.perHour,
+    });
+  }
+
+  const leftTicks  = [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000];
+  const rightTicks = [0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000];
+
+  return (
+    <div className={"paper" + (flat ? " flat" : "")} style={{width:"100%",height:"100%",position:"relative"}}>
+      <svg width="100%" height="100%" viewBox={"0 0 " + width + " " + height} preserveAspectRatio="xMidYMid meet" style={{display:"block"}}>
+        <defs>
+          <pattern id="mmGrid" patternUnits="userSpaceOnUse" width={cmX} height={cmY} x={padL} y={padT}>
+            {Array.from({length: 9}, (_, i) => i + 1).map(i => (
+              <React.Fragment key={"mn"+i}>
+                <line x1={i * cmX / 10} y1={0} x2={i * cmX / 10} y2={cmY} stroke="var(--grid-minor)" strokeWidth={0.5}/>
+                <line x1={0} y1={i * cmY / 10} x2={cmX} y2={i * cmY / 10} stroke="var(--grid-minor)" strokeWidth={0.5}/>
+              </React.Fragment>
+            ))}
+            <line x1={cmX/2} y1={0} x2={cmX/2} y2={cmY} stroke="var(--grid-mid)" strokeWidth={0.6}/>
+            <line x1={0} y1={cmY/2} x2={cmX} y2={cmY/2} stroke="var(--grid-mid)" strokeWidth={0.6}/>
+            <line x1={0} y1={0} x2={cmX} y2={0} stroke="var(--grid-major)" strokeWidth={0.9}/>
+            <line x1={0} y1={0} x2={0} y2={cmY} stroke="var(--grid-major)" strokeWidth={0.9}/>
+          </pattern>
+        </defs>
+
+        <rect x={padL} y={padT} width={plotW} height={plotH} fill="url(#mmGrid)"/>
+        <rect x={padL} y={padT} width={plotW} height={plotH} fill="none" stroke="var(--ink)" strokeOpacity="0.55" strokeWidth="1"/>
+
+        {leftTicks.map(v => {
+          const y = yLeft(v);
+          return (
+            <g key={"L"+v}>
+              <line x1={padL - 4} y1={y} x2={padL} y2={y} stroke="var(--ink)" strokeOpacity="0.55" strokeWidth="1"/>
+              <text x={padL - 8} y={y + 4} textAnchor="end" fontFamily="Geist Mono, monospace" fontSize="10.5" fill="var(--muted)">
+                {v.toLocaleString("cs-CZ")}
+              </text>
+            </g>
+          );
+        })}
+        {rightTicks.map(v => {
+          const y = yRight(v);
+          return (
+            <g key={"R"+v}>
+              <line x1={padL + plotW} y1={y} x2={padL + plotW + 4} y2={y} stroke="var(--ink)" strokeOpacity="0.55" strokeWidth="1"/>
+              <text x={padL + plotW + 8} y={y + 4} textAnchor="start" fontFamily="Geist Mono, monospace" fontSize="10.5" fill="var(--muted)">
+                {v.toLocaleString("cs-CZ")}
+              </text>
+            </g>
+          );
+        })}
+        <text x={14} y={padT + plotH/2} transform={"rotate(-90 14 " + (padT + plotH/2) + ")"}
+              textAnchor="middle" fontFamily="Geist" fontSize="11" fontWeight="500" fill="var(--ink-2)">
+          {t.studyPoints}
+        </text>
+        <text x={width - 14} y={padT + plotH/2} transform={"rotate(90 " + (width - 14) + " " + (padT + plotH/2) + ")"}
+              textAnchor="middle" fontFamily="Geist" fontSize="11" fontWeight="500" fill="var(--ink-2)">
+          {t.pointsPerHour}
+        </text>
+
+        {series.map((s, i) => (
+          <g key={"X"+i}>
+            <line x1={xs[i]} y1={padT + plotH} x2={xs[i]} y2={padT + plotH + 4} stroke="var(--ink)" strokeOpacity="0.55" strokeWidth="1"/>
+            <text x={xs[i]} y={padT + plotH + 18} textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="10.5"
+                  fill={highlightIndex === i ? "var(--ink)" : "var(--muted)"}
+                  fontWeight={highlightIndex === i ? "600" : "400"}>
+              {formatDateCs(s.date, {short:true})}
+            </text>
+            <text x={xs[i]} y={padT + plotH + 32} textAnchor="middle" fontFamily="Geist" fontSize="10" fill="var(--subtle)">
+              {weekday(s.date, true)}
+            </text>
+          </g>
+        ))}
+
+        {segs.filter(s => s.kind === "total").map((s, i) => (
+          <line key={"st"+i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
+                stroke={s.up ? "var(--up)" : "var(--down)"} strokeWidth="2" strokeLinecap="round"/>
+        ))}
+        {segs.filter(s => s.kind === "pph").map((s, i) => (
+          <line key={"sp"+i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2}
+                stroke={s.up ? "var(--up)" : "var(--down)"} strokeWidth="1.5"
+                strokeDasharray="4 3" strokeLinecap="round" opacity="0.85"/>
+        ))}
+
+        {series.map((s, i) => {
+          const x = xs[i];
+          const yT = yLeft(s.totalPoints);
+          const yP = yRight(s.perHour);
+          const prevT = i > 0 ? series[i-1].totalPoints : s.totalPoints;
+          const prevP = i > 0 ? series[i-1].perHour    : s.perHour;
+          const upT = s.totalPoints >= prevT;
+          const upP = s.perHour    >= prevP;
+          const cT = upT ? "var(--up)" : "var(--down)";
+          const cP = upP ? "var(--up)" : "var(--down)";
+          const cT2 = i === 0 ? "var(--ink)" : cT;
+          const cP2 = i === 0 ? "var(--ink)" : cP;
+          return (
+            <g key={"pt"+i}>
+              <line x1={x-5} y1={yT-5} x2={x+5} y2={yT+5} stroke={cT2} strokeWidth="2" strokeLinecap="round"/>
+              <line x1={x-5} y1={yT+5} x2={x+5} y2={yT-5} stroke={cT2} strokeWidth="2" strokeLinecap="round"/>
+              <circle cx={x} cy={yP} r="4.5" fill={flat ? "var(--surface)" : "var(--paper)"} stroke={cP2} strokeWidth="1.8"/>
+              {highlightIndex === i && (
+                <>
+                  <circle cx={x} cy={yT} r="11" fill="none" stroke="var(--ink)" strokeOpacity="0.18" strokeWidth="1"/>
+                  <circle cx={x} cy={yP} r="11" fill="none" stroke="var(--ink)" strokeOpacity="0.18" strokeWidth="1"/>
+                </>
+              )}
+            </g>
+          );
+        })}
+
+        <line x1={xs[xs.length-1]} y1={padT} x2={xs[xs.length-1]} y2={padT+plotH}
+              stroke="var(--gold)" strokeWidth="1" strokeDasharray="2 3" opacity="0.45"/>
+      </svg>
+    </div>
+  );
+}
+
+function GraphLegend({ stacked = false }) {
+  const t = useT();
+  return (
+    <div className="legend" style={stacked ? {flexDirection:"column",alignItems:"flex-start",gap:6} : null}>
+      <span className="sw">
+        <svg width="18" height="14" viewBox="0 0 18 14"><line x1="3" y1="3" x2="15" y2="11" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round"/><line x1="3" y1="11" x2="15" y2="3" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round"/></svg>
+        {t.legendCross}
+      </span>
+      <span className="sw">
+        <svg width="18" height="14" viewBox="0 0 18 14"><circle cx="9" cy="7" r="4.5" fill="var(--paper)" stroke="var(--ink)" strokeWidth="1.8"/></svg>
+        {t.legendCircle}
+      </span>
+      <span className="sw">
+        <svg width="22" height="6"><line x1="1" y1="3" x2="21" y2="3" stroke="var(--up)" strokeWidth="2.2" strokeLinecap="round"/></svg>
+        {t.legendUp}
+      </span>
+      <span className="sw">
+        <svg width="22" height="6"><line x1="1" y1="3" x2="21" y2="3" stroke="var(--down)" strokeWidth="2.2" strokeLinecap="round"/></svg>
+        {t.legendDown}
+      </span>
+    </div>
+  );
+}
+
+function MiniGraph({ series, width = 220, height = 60, leftMax = 7000 }) {
+  if (!series || series.length === 0) return null;
+  const padL = 4, padR = 4, padT = 6, padB = 6;
+  const w = width - padL - padR, h = height - padT - padB;
+  const xs = series.map((_, i) => padL + (i / Math.max(1, series.length - 1)) * w);
+  const y = v => padT + h - (v / leftMax) * h;
+  return (
+    <svg width={width} height={height} viewBox={"0 0 " + width + " " + height} className="spark">
+      <line x1={padL} y1={padT+h/2} x2={padL+w} y2={padT+h/2} stroke="var(--hair-2)" strokeDasharray="2 3"/>
+      {series.slice(1).map((s, i) => {
+        const a = series[i], b = s;
+        const up = b.totalPoints >= a.totalPoints;
+        return (
+          <line key={i} x1={xs[i]} y1={y(a.totalPoints)} x2={xs[i+1]} y2={y(b.totalPoints)}
+                stroke={up ? "var(--up)" : "var(--down)"} strokeWidth="1.6" strokeLinecap="round"/>
+        );
+      })}
+      {series.map((s, i) => {
+        const up = i === 0 ? true : s.totalPoints >= series[i-1].totalPoints;
+        const c = up ? "var(--up)" : "var(--down)";
+        return <g key={i}>
+          <line x1={xs[i]-2.5} y1={y(s.totalPoints)-2.5} x2={xs[i]+2.5} y2={y(s.totalPoints)+2.5} stroke={c} strokeWidth="1.4"/>
+          <line x1={xs[i]-2.5} y1={y(s.totalPoints)+2.5} x2={xs[i]+2.5} y2={y(s.totalPoints)-2.5} stroke={c} strokeWidth="1.4"/>
+        </g>;
+      })}
+    </svg>
+  );
+}
+
+/* ============================================================
+   Screens
+   ============================================================ */
+function Dashboard() {
+  const t = useT();
+  const nav = useNav();
+  const totalPreclears = PRECLEARS.length;
+  const activeToday = 8;
+  return (
+    <div className="mise">
+      <Topbar active="dashboard"/>
+      <div className="shell">
+        <SideNav active="dashboard"/>
+        <div className="main">
+          <div className="pagehead">
+            <div className="left">
+              <h1>{t.dashboard}</h1>
+              <div className="sub">Mise Brno · {formatDateCs(new Date(2026,4,18), {full:true})} · {weekday(new Date(2026,4,18), false)}</div>
+            </div>
+            <div className="right">
+              <Seg items={[{id:"d",label:t.day},{id:"w",label:t.week},{id:"m",label:t.month}]} value="w"/>
+              <button className="btn"><Icon name="printer" size={14}/>{t.print}</button>
+              <button className="btn primary" onClick={nav.openEntry}><Icon name="plus" size={14}/>{t.addEntry}</button>
+            </div>
+          </div>
+
+          <div style={{flex:1,overflow:"auto",padding:"20px 24px",display:"flex",flexDirection:"column",gap:18}}>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:14}}>
+              <Kpi lbl="Aktivních preklírů dnes" val={activeToday} sub={" / " + totalPreclears + " celkem"} delta={{kind:"up",val:"+2"}}/>
+              <Kpi lbl="Průměr bodů / den" val="4 280" delta={{kind:"up",val:"+8 %"}}/>
+              <Kpi lbl="Průměr bodů / hod" val="985" delta={{kind:"down",val:"−3 %"}}/>
+              <Kpi lbl="Hodin v kurzovně" val="46:30" sub="tento týden" delta={{kind:"up",val:"+4:15"}}/>
+            </div>
+
+            <div style={{display:"grid",gridTemplateColumns:"1.6fr 1fr",gap:14,flex:1,minHeight:0}}>
+              <div className="card" style={{display:"flex",flexDirection:"column",minHeight:0}}>
+                <div className="hd">
+                  <h2>{t.preclears}</h2>
+                  <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                    <div style={{display:"flex",alignItems:"center",gap:8,padding:"5px 10px",background:"var(--surface-2)",border:"1px solid var(--hair)",borderRadius:7}}>
+                      <Icon name="search" size={13} style={{color:"var(--muted)"}}/>
+                      <input className="input" style={{border:0,background:"transparent",padding:0,width:140,fontSize:12}} placeholder={t.search + " preklíra…"}/>
+                    </div>
+                    <button className="btn sm"><Icon name="filter" size={12}/>{t.filter}</button>
+                  </div>
+                </div>
+                <div style={{overflow:"auto",flex:1}}>
+                  <table className="t">
+                    <thead><tr>
+                      <th style={{width:"32%"}}>Preklír</th>
+                      <th>Kurz</th>
+                      <th style={{textAlign:"right"}}>Poslední den</th>
+                      <th style={{textAlign:"right"}}>Body/hod</th>
+                      <th style={{textAlign:"center"}}>Trend (14 dní)</th>
+                      <th>{t.actions}</th>
+                    </tr></thead>
+                    <tbody>
+                      {PRECLEARS.map((p, i) => {
+                        const series = buildSampleSeries(p.id.charCodeAt(1) * 3 + 11, 700 + i*50);
+                        const stats = periodStats(series);
+                        return (
+                          <tr key={p.id} onClick={()=>nav.openPreclear(p.id)} style={{cursor:"pointer"}}>
+                            <td>
+                              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                                <div className="ava">{p.initials}</div>
+                                <div>
+                                  <div style={{fontWeight:500}}>{p.name}</div>
+                                  <div style={{fontSize:11,color:"var(--muted)"}}>Sup: {p.supervisor}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="muted">{p.course}</td>
+                            <td className="num">{stats.last.toLocaleString("cs-CZ")}</td>
+                            <td className="num">{series[series.length-1].perHour.toLocaleString("cs-CZ")}</td>
+                            <td><div style={{display:"flex",justifyContent:"center"}}><MiniGraph series={series} width={170} height={42}/></div></td>
+                            <td>
+                              <div style={{display:"flex",gap:6}}>
+                                <button className="btn sm" onClick={(e)=>{e.stopPropagation();nav.openEntry();}}><Icon name="plus" size={12}/></button>
+                                <button className="btn sm ghost" onClick={(e)=>{e.stopPropagation();nav.openPreclear(p.id);}}><Icon name="chevR" size={12}/></button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div style={{display:"flex",flexDirection:"column",gap:14,minHeight:0}}>
+                <div className="card">
+                  <div className="hd">
+                    <h2>Dnes v kurzovně</h2>
+                    <span className="pill dot mono"><span>8 přítomno</span></span>
+                  </div>
+                  <div className="bd" style={{display:"flex",flexDirection:"column",gap:10}}>
+                    {[
+                      { name: "Jana Procházková", inT: "08:30", course: "Self-Analysis", state: "in" },
+                      { name: "Petr Svoboda",     inT: "09:00", course: "HQS",            state: "in" },
+                      { name: "Tomáš Dvořák",     inT: "09:15", course: "Student Hat",    state: "break" },
+                      { name: "Eva Horáková",     inT: "10:00", course: "Pro TR's",       state: "in" },
+                    ].map((r, i) => (
+                      <div key={i} style={{display:"flex",alignItems:"center",gap:10}}>
+                        <div className="ava xs">{r.name.split(" ").map(s=>s[0]).join("")}</div>
+                        <div style={{flex:1,minWidth:0}}>
+                          <div style={{fontSize:13,fontWeight:500}}>{r.name}</div>
+                          <div style={{fontSize:11,color:"var(--muted)"}}>{r.course}</div>
+                        </div>
+                        <span className="mono" style={{fontSize:12,color:"var(--muted)"}}>příchod {r.inT}</span>
+                        <span className={"badge " + (r.state === "in" ? "up" : "gold")}>{r.state === "in" ? "v kurzu" : "přestávka"}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="card" style={{flex:1,display:"flex",flexDirection:"column",minHeight:0}}>
+                  <div className="hd">
+                    <h2>Průměr mise · 14 dní</h2>
+                    <span className="cap">b/den · b/hod</span>
+                  </div>
+                  <div className="bd" style={{flex:1,minHeight:0}}>
+                    <div style={{height:"100%",minHeight:180}}>
+                      <GraphPaper series={SAMPLE_SERIES} compact flat height={220} width={500}/>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Preclear list (search + table) ---------- */
+function PreclearList() {
+  const t = useT();
+  const nav = useNav();
+  const [q, setQ] = React.useState("");
+  const [filter, setFilter] = React.useState("all"); // all | up | down | flat
+
+  const enriched = React.useMemo(() => PRECLEARS.map((p, i) => {
+    const series = buildSampleSeries(p.id.charCodeAt(1) * 3 + 11, 700 + i * 50);
+    const stats = periodStats(series);
+    const last = series[series.length - 1];
+    return { p, series, stats, last };
+  }), []);
+
+  const counts = {
+    all:  enriched.length,
+    up:   enriched.filter(x => x.stats.trend === "up").length,
+    down: enriched.filter(x => x.stats.trend === "down").length,
+    flat: enriched.filter(x => x.stats.trend === "flat").length,
+  };
+
+  const filtered = enriched.filter(({ p, stats }) => {
+    if (filter !== "all" && stats.trend !== filter) return false;
+    if (!q) return true;
+    const hay = (p.name + " " + p.course + " " + p.supervisor).toLowerCase();
+    return hay.indexOf(q.toLowerCase()) !== -1;
+  });
+
+  return (
+    <div className="mise">
+      <Topbar active="preclears"/>
+      <div className="shell">
+        <SideNav active="preclears"/>
+        <div className="main">
+          <div className="pagehead">
+            <div className="left">
+              <h1>{t.preclears}</h1>
+              <div className="sub">{enriched.length} preklírů v misi · 8 aktivních dnes</div>
+            </div>
+            <div className="right">
+              <button className="btn"><Icon name="download" size={14}/>{t.export}</button>
+              <button className="btn primary"><Icon name="plus" size={14}/>Přidat preklíra</button>
+            </div>
+          </div>
+
+          <div style={{flex:1,minHeight:0,overflow:"auto",padding:"18px 24px 28px",display:"flex",flexDirection:"column",gap:14}}>
+            {/* Search + filters */}
+            <div className="card">
+              <div className="hd" style={{gap:14,flexWrap:"wrap"}}>
+                <div style={{display:"flex",alignItems:"center",gap:10,flex:1,minWidth:240,padding:"6px 12px",background:"var(--surface-2)",border:"1px solid var(--hair)",borderRadius:8}}>
+                  <Icon name="search" size={14} style={{color:"var(--muted)"}}/>
+                  <input
+                    className="input"
+                    style={{border:0,background:"transparent",padding:0,fontSize:13,flex:1}}
+                    placeholder={t.search + " podle jména, kurzu nebo supervizora…"}
+                    value={q} onChange={e => setQ(e.target.value)}
+                  />
+                  {q && (
+                    <button className="btn sm ghost" style={{padding:"2px 6px"}} onClick={() => setQ("")} title="Vymazat">
+                      <Icon name="x" size={12}/>
+                    </button>
+                  )}
+                </div>
+                <Seg
+                  items={[
+                    {id:"all",  label:"Vše (" + counts.all + ")"},
+                    {id:"up",   label:"Stoupá (" + counts.up + ")"},
+                    {id:"down", label:"Klesá (" + counts.down + ")"},
+                    {id:"flat", label:"Setrvalí (" + counts.flat + ")"},
+                  ]}
+                  value={filter} onChange={setFilter}
+                />
+              </div>
+
+              {/* Table */}
+              <div style={{overflow:"auto"}}>
+                <table className="t">
+                  <thead><tr>
+                    <th style={{width:"28%"}}>Preklír</th>
+                    <th>Kurz</th>
+                    <th>Supervisor</th>
+                    <th style={{textAlign:"right"}}>Poslední záznam</th>
+                    <th style={{textAlign:"right"}}>Body / hod</th>
+                    <th style={{textAlign:"center"}}>Trend (14 dní)</th>
+                    <th style={{textAlign:"center"}}>Stav</th>
+                    <th></th>
+                  </tr></thead>
+                  <tbody>
+                    {filtered.length === 0 && (
+                      <tr><td colSpan="8" style={{padding:"24px 14px",textAlign:"center",color:"var(--muted)",fontSize:13}}>
+                        Žádný preklír neodpovídá hledání „{q}".
+                      </td></tr>
+                    )}
+                    {filtered.map(({ p, series, stats, last }) => {
+                      const trendCls = stats.trend === "up" ? "up" : stats.trend === "down" ? "down" : "neutral";
+                      const trendLbl = stats.trend === "up" ? t.rising : stats.trend === "down" ? t.falling : t.flat;
+                      return (
+                        <tr key={p.id} onClick={() => nav.openPreclear(p.id)} style={{cursor:"pointer"}}>
+                          <td>
+                            <div style={{display:"flex",alignItems:"center",gap:10}}>
+                              <div className="ava">{p.initials}</div>
+                              <div>
+                                <div style={{fontWeight:500}}>{p.name}</div>
+                                <div className="mono" style={{fontSize:11,color:"var(--subtle)"}}>PC-00{p.id.slice(1)}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="muted">{p.course}</td>
+                          <td className="muted">{p.supervisor}</td>
+                          <td className="num">{stats.last.toLocaleString("cs-CZ")} <span style={{color:"var(--muted)",fontWeight:400}}>b</span></td>
+                          <td className="num">{last.perHour.toLocaleString("cs-CZ")}</td>
+                          <td><div style={{display:"flex",justifyContent:"center"}}><MiniGraph series={series} width={170} height={42}/></div></td>
+                          <td style={{textAlign:"center"}}><span className={"badge " + trendCls}>{trendLbl}</span></td>
+                          <td onClick={(e)=>e.stopPropagation()}>
+                            <div style={{display:"flex",gap:6,justifyContent:"flex-end"}}>
+                              <button className="btn sm" onClick={() => nav.openEntry()} title={t.addEntry}><Icon name="plus" size={12}/></button>
+                              <button className="btn sm ghost" onClick={() => nav.openPreclear(p.id)} title={t.open}><Icon name="chevR" size={12}/></button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Preclear detail (V2 — dashboard split) ---------- */
+function PreclearV2() {
+  const t = useT();
+  const nav = useNav();
+  const p = PRECLEARS.find(x => x.id === nav.selectedPreclearId) || PRECLEARS[0];
+  const idx = PRECLEARS.indexOf(p);
+  const series = React.useMemo(
+    () => buildSampleSeries(p.id.charCodeAt(1) * 3 + 11, 700 + idx * 50),
+    [p.id, idx]
+  );
+  const stats = periodStats(series);
+  const [sel, setSel] = React.useState(series.length - 1);
+  React.useEffect(() => { setSel(series.length - 1); }, [p.id]);
+  const day = series[sel];
+  const netMin = computeNetMinutes(day.arrived, day.left, day.breaks);
+  const prevTot = sel > 0 ? series[sel-1].totalPoints : day.totalPoints;
+  const prevPph = sel > 0 ? series[sel-1].perHour    : day.perHour;
+
+  return (
+    <div className="mise">
+      <Topbar active="preclear"/>
+      <div className="shell">
+        <SideNav active="preclears"/>
+        <div className="main">
+          <div className="pagehead">
+            <div className="left" style={{display:"flex",alignItems:"center",gap:14}}>
+              <div className="ava lg">{p.initials}</div>
+              <div>
+                <h1>{p.name}</h1>
+                <div className="sub">{p.course} · supervisor {p.supervisor}</div>
+              </div>
+            </div>
+            <div className="right">
+              <Seg items={[{id:"d",label:t.day},{id:"w",label:t.week},{id:"m",label:t.month},{id:"y",label:t.year}]} value="m"/>
+              <button className="btn"><Icon name="download" size={14}/>{t.export}</button>
+              <button className="btn primary" onClick={nav.openEntry}><Icon name="plus" size={14}/>{t.addEntry}</button>
+            </div>
+          </div>
+
+          <div style={{flex:1,minHeight:0,overflow:"auto",padding:"18px 24px",display:"flex",flexDirection:"column",gap:14}}>
+
+            <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}}>
+              <Kpi lbl="Poslední den" val={stats.last.toLocaleString("cs-CZ")} sub=" b" delta={{kind: stats.deltaPct>=0?"up":"down", val: (stats.deltaPct>=0?"+":"") + stats.deltaPct + " %"}}/>
+              <Kpi lbl="Průměr / den" val={stats.avg.toLocaleString("cs-CZ")} sub=" b"/>
+              <Kpi lbl="Průměr b / hod" val={Math.round(series.reduce((a,s)=>a+s.perHour,0)/series.length).toString()}/>
+              <Kpi lbl="Nejlepší den" val={stats.best.toLocaleString("cs-CZ")} sub=" b"/>
+              <Kpi lbl="Dní v misi" val={String(stats.days)} sub=" / 28"/>
+            </div>
+
+            <div style={{display:"grid",gridTemplateColumns:"1.55fr 1fr",gap:14,flex:1,minHeight:520}}>
+              <div className="card" style={{display:"flex",flexDirection:"column",minHeight:0}}>
+                <div className="hd">
+                  <h2 style={{display:"flex",alignItems:"baseline",gap:8}}>{t.studyPoints}
+                    <span className="cap">21.04 — 18.05.2026 · 15 dnů v misi</span>
+                  </h2>
+                  <GraphLegend/>
+                </div>
+                <div className="bd" style={{flex:1,minHeight:0,position:"relative",padding:14}}>
+                  <GraphPaper series={series} width={780} height={460} highlightIndex={sel}/>
+                </div>
+              </div>
+
+              <div className="card" style={{display:"flex",flexDirection:"column",minHeight:0}}>
+                <div className="hd">
+                  <h2>Detail dne</h2>
+                  <span className="mono" style={{fontSize:12,color:"var(--muted)"}}>{formatDateCs(day.date,{full:true})} · {weekday(day.date,false)}</span>
+                </div>
+                <div className="bd" style={{display:"flex",flexDirection:"column",gap:14}}>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+                    <BigStat
+                      lbl={t.totalDay}
+                      val={day.totalPoints.toLocaleString("cs-CZ")}
+                      sub={t.pointsShort}
+                      glyph={<CrossGlyph/>}
+                      trend={day.totalPoints >= prevTot ? "up" : "down"}
+                    />
+                    <BigStat
+                      lbl={t.perHour}
+                      val={day.perHour.toLocaleString("cs-CZ")}
+                      sub={t.pointsPerHourShort}
+                      glyph={<CircleGlyph/>}
+                      trend={day.perHour >= prevPph ? "up" : "down"}
+                    />
+                  </div>
+
+                  <div className="div"/>
+
+                  <h4>Časový rozpočet</h4>
+                  <TimeBar arrived={day.arrived} left={day.left} breaks={day.breaks}/>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+                    <KV lbl={t.arrived} val={day.arrived}/>
+                    <KV lbl={t.left} val={day.left}/>
+                    <KV lbl={t.breaks} val={day.breaks + " min"}/>
+                  </div>
+                  <KV big lbl={t.netTime} val={fmtMinutes(netMin) + " h"}/>
+
+                  <div className="div"/>
+
+                  <div style={{display:"flex",gap:8,alignItems:"flex-start"}}>
+                    <Icon name="book" size={14} style={{color:"var(--muted)",marginTop:2}}/>
+                    <div>
+                      <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:"0.08em",color:"var(--muted)"}}>{t.course}</div>
+                      <div style={{fontSize:14}}>{day.course} · <span style={{color:"var(--muted)"}}>{t.supervisor} {day.supervisor}</span></div>
+                    </div>
+                  </div>
+                  <div style={{display:"flex",gap:8,alignItems:"flex-start"}}>
+                    <Icon name="pencil" size={14} style={{color:"var(--muted)",marginTop:2}}/>
+                    <div style={{fontSize:13,color:"var(--ink-2)",lineHeight:1.5}}>
+                      Klient prošel kapitolami 4–6, vyhodnocení tříd. Vysoké TA, akce dokončeny dle plánu.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="hd">
+                <h2>Záznamy v období</h2>
+                <button className="btn sm"><Icon name="download" size={12}/>CSV</button>
+              </div>
+              <div style={{maxHeight:200,overflow:"auto"}}>
+                <table className="t">
+                  <thead><tr>
+                    <th>Datum</th><th>Kurz</th><th>Příchod</th><th>Odchod</th><th>Přestávky</th><th>Čistý čas</th>
+                    <th style={{textAlign:"right"}}>Body</th><th style={{textAlign:"right"}}>Body / hod</th><th></th>
+                  </tr></thead>
+                  <tbody>
+                    {[...series].reverse().map((s, i) => {
+                      const ix = series.length - 1 - i;
+                      const net = computeNetMinutes(s.arrived, s.left, s.breaks);
+                      const prev = ix > 0 ? series[ix-1].totalPoints : s.totalPoints;
+                      const up = s.totalPoints >= prev;
+                      const isSel = ix === sel;
+                      return (
+                        <tr key={ix}
+                            onClick={() => setSel(ix)}
+                            style={{cursor:"pointer", background: isSel ? "var(--up-soft)" : null}}>
+                          <td className="mono">{formatDateCs(s.date)} <span style={{color:"var(--subtle)"}}>{weekday(s.date)}</span></td>
+                          <td className="muted">{s.course}</td>
+                          <td className="num">{s.arrived}</td>
+                          <td className="num">{s.left}</td>
+                          <td className="num muted">{s.breaks}m</td>
+                          <td className="num">{fmtMinutes(net)} h</td>
+                          <td className="num"><b>{s.totalPoints.toLocaleString("cs-CZ")}</b></td>
+                          <td className="num"><span style={{color: up ? "var(--up)" : "var(--down)"}}>{s.perHour.toLocaleString("cs-CZ")}</span></td>
+                          <td><button className="btn sm ghost" onClick={(e)=>{e.stopPropagation();nav.openEntry();}}><Icon name="pencil" size={12}/></button></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Schedule ---------- */
+function Schedule() {
+  const t = useT();
+  const days = ["po","út","st","čt","pá","so","ne"];
+  const dayFull = ["Pondělí","Úterý","Středa","Čtvrtek","Pátek","Sobota","Neděle"];
+  const sample = {
+    po: [{start:"08:00",end:"12:00",label:"Dopolední"},{start:"13:00",end:"17:00",label:"Odpolední"}],
+    út: [{start:"08:00",end:"12:00",label:"Dopolední"},{start:"13:00",end:"17:00",label:"Odpolední"}],
+    st: [{start:"08:00",end:"12:00",label:"Dopolední"},{start:"13:00",end:"17:00",label:"Odpolední"}],
+    čt: [{start:"08:00",end:"12:00",label:"Dopolední"},{start:"13:00",end:"17:00",label:"Odpolední"}],
+    pá: [{start:"08:00",end:"12:00",label:"Dopolední"},{start:"13:00",end:"17:00",label:"Odpolední"}],
+    so: [{start:"08:00",end:"12:00",label:"Dopolední"},{start:"13:00",end:"17:00",label:"Odpolední"}],
+    ne: [{start:"08:00",end:"12:00",label:"Dopolední"},{start:"13:00",end:"15:00",label:"Odpolední"}],
+  };
+  const breaks = [
+    {day:"po-so",time:"10:30–10:50",label:"Dopolední pauza"},
+    {day:"po-ne",time:"12:00–13:00",label:"Oběd",big:true},
+    {day:"po-so",time:"15:00–15:20",label:"Odpolední pauza"},
+  ];
+
+  return (
+    <div className="mise">
+      <Topbar active="schedule"/>
+      <div className="shell">
+        <SideNav active="schedule"/>
+        <div className="main">
+          <div className="pagehead">
+            <div className="left">
+              <h1>{t.schedule}</h1>
+              <div className="sub">{t.scheduleHelp}</div>
+            </div>
+            <div className="right">
+              <button className="btn"><Icon name="plus" size={14}/>Přidat výjimku / svátek</button>
+              <button className="btn primary"><Icon name="check" size={14}/>Uložit změny</button>
+            </div>
+          </div>
+
+          <div style={{flex:1,minHeight:0,overflow:"auto",padding:"18px 24px",display:"flex",flexDirection:"column",gap:14}}>
+            <div className="card">
+              <div className="hd">
+                <h2>Týdenní harmonogram</h2>
+                <div className="legend">
+                  <span className="sw"><span style={{width:14,height:10,background:"var(--ink)",borderRadius:2,display:"inline-block"}}/>blok</span>
+                  <span className="sw"><span style={{width:14,height:10,background:"var(--gold)",borderRadius:2,display:"inline-block",opacity:.85}}/>přestávka</span>
+                  <span className="sw"><span style={{width:14,height:10,background:"var(--surface-2)",border:"1px dashed var(--hair)",borderRadius:2,display:"inline-block"}}/>zavřeno</span>
+                </div>
+              </div>
+              <div className="bd">
+                <WeekTimeline schedule={sample} breaks={breaks}/>
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="hd">
+                <h2>Bloky podle dne</h2>
+                <span className="cap">každý den má dopolední / odpolední blok + přestávky</span>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"repeat(7, 1fr)",gap:0}}>
+                {days.map((d, i) => (
+                  <div key={d} style={{padding:"14px",borderRight: i<6?"1px solid var(--hair-2)":"none",display:"flex",flexDirection:"column",gap:10,minHeight:240}}>
+                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                      <div>
+                        <div style={{fontWeight:600,fontSize:14}}>{dayFull[i]}</div>
+                        <div className="mono" style={{fontSize:11,color:"var(--muted)"}}>{d}</div>
+                      </div>
+                      <input type="checkbox" defaultChecked={sample[d].length>0}/>
+                    </div>
+                    {sample[d].length === 0 ? (
+                      <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",border:"1px dashed var(--hair)",borderRadius:8,color:"var(--muted)",fontSize:12}}>
+                        {t.closed}
+                      </div>
+                    ) : (
+                      sample[d].map((blk, j) => (
+                        <div key={j} style={{background:"var(--surface-2)",border:"1px solid var(--hair)",borderRadius:8,padding:"8px 10px"}}>
+                          <div style={{fontSize:11,color:"var(--muted)"}}>{blk.label}</div>
+                          <div style={{display:"flex",alignItems:"center",gap:4,marginTop:4}}>
+                            <input className="input mono" defaultValue={blk.start} style={{padding:"4px 6px",fontSize:12,textAlign:"center"}}/>
+                            <span className="cap">–</span>
+                            <input className="input mono" defaultValue={blk.end} style={{padding:"4px 6px",fontSize:12,textAlign:"center"}}/>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                    {sample[d].length > 0 && (
+                      <button className="btn sm ghost" style={{justifyContent:"center"}}><Icon name="plus" size={12}/> blok</button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="card">
+              <div className="hd">
+                <h2>Přestávky</h2>
+                <button className="btn sm"><Icon name="plus" size={12}/>{t.addBreak}</button>
+              </div>
+              <table className="t">
+                <thead><tr><th>Název</th><th>Dny</th><th>Začátek</th><th>Konec</th><th>Trvání</th><th>Odečítat</th><th></th></tr></thead>
+                <tbody>
+                  {breaks.map((b, i) => {
+                    const [s, e] = b.time.split("–");
+                    const [sh, sm] = s.split(":").map(Number);
+                    const [eh, em] = e.split(":").map(Number);
+                    const dur = (eh*60+em) - (sh*60+sm);
+                    return (
+                      <tr key={i}>
+                        <td><Icon name="coffee" size={12} style={{color:"var(--gold)",marginRight:6,verticalAlign:"middle"}}/>{b.label}</td>
+                        <td className="muted">{b.day}</td>
+                        <td className="num">{s}</td>
+                        <td className="num">{e}</td>
+                        <td className="num">{dur} min</td>
+                        <td><input type="checkbox" defaultChecked/></td>
+                        <td><button className="btn sm ghost"><Icon name="trash" size={12}/></button></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WeekTimeline({ schedule, breaks }) {
+  const days = ["po","út","st","čt","pá","so","ne"];
+  const dayFull = ["Po","Út","St","Čt","Pá","So","Ne"];
+  const startH = 7, endH = 19;
+  const range = (endH - startH) * 60;
+  const pct = m => (m / range) * 100;
+  const RANGES = {
+    "po-pá": ["po","út","st","čt","pá"],
+    "po-so": ["po","út","st","čt","pá","so"],
+    "po-ne": ["po","út","st","čt","pá","so","ne"],
+  };
+  const dayBreaks = (d) => breaks.filter(b => RANGES[b.day] ? (RANGES[b.day].indexOf(d) !== -1) : b.day === d);
+  const toMin = (s) => { const [h,m] = s.split(":").map(Number); return h*60+m; };
+
+  return (
+    <div style={{display:"grid",gridTemplateColumns:"60px 1fr",gap:0}}>
+      <div/>
+      <div style={{position:"relative",height:22}}>
+        {Array.from({length: endH - startH + 1}, (_,i) => i + startH).map(h => (
+          <div key={h} style={{position:"absolute",left:pct((h-startH)*60)+"%",top:0,fontFamily:"Geist Mono",fontSize:11,color:"var(--muted)",transform:"translateX(-50%)"}}>{h}:00</div>
+        ))}
+      </div>
+      {days.map((d, i) => (
+        <React.Fragment key={d}>
+          <div style={{padding:"10px 0",fontSize:12,fontWeight:500,color:"var(--ink-2)",borderTop:"1px solid var(--hair-2)"}}>{dayFull[i]}</div>
+          <div style={{position:"relative",height:32,marginTop:6,marginBottom:6,background:"var(--surface-2)",border:"1px solid var(--hair)",borderRadius:6,overflow:"hidden",borderTop:"1px solid var(--hair-2)"}}>
+            {Array.from({length: endH - startH + 1}, (_,k) => k + startH).map(h => (
+              <div key={h} style={{position:"absolute",left:pct((h-startH)*60)+"%",top:0,bottom:0,borderLeft:"1px dashed var(--hair)"}}/>
+            ))}
+            {(schedule[d] || []).map((blk, j) => {
+              const ls = pct(toMin(blk.start) - startH*60);
+              const ws = pct(toMin(blk.end) - toMin(blk.start));
+              return (
+                <div key={j} style={{position:"absolute",left:ls+"%",width:ws+"%",top:0,bottom:0,background:"var(--ink)",color:"var(--paper)",fontSize:11,display:"flex",alignItems:"center",padding:"0 8px",fontFamily:"Geist Mono",letterSpacing:"-0.005em"}}>
+                  {blk.start}–{blk.end}
+                </div>
+              );
+            })}
+            {dayBreaks(d).map((b, j) => {
+              const [s, e] = b.time.split("–");
+              const ls = pct(toMin(s) - startH*60);
+              const ws = pct(toMin(e) - toMin(s));
+              return (
+                <div key={"b"+j} style={{position:"absolute",left:ls+"%",width:ws+"%",top:0,bottom:0,background:"var(--gold)",opacity:.85,fontSize:10,color:"#fff",display:"flex",alignItems:"center",padding:"0 4px",fontFamily:"Geist Mono"}}>
+                  ☕
+                </div>
+              );
+            })}
+            {(schedule[d] || []).length === 0 && (
+              <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,color:"var(--muted)"}}>Zavřeno</div>
+            )}
+          </div>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Comparison ---------- */
+function Comparison() {
+  const t = useT();
+  const picks = [
+    { id:"p1", name:"Jana Procházková", initials:"JP", color:"var(--ink)", series: SAMPLE_SERIES },
+    { id:"p2", name:"Petr Svoboda",     initials:"PS", color:"#a87b3c",     series: buildSampleSeries(31, 750) },
+    { id:"p3", name:"Tomáš Dvořák",     initials:"TD", color:"#5a8a6b",     series: buildSampleSeries(53, 600) },
+  ];
+  const [show, setShow] = React.useState({ totals:true, pph:true, trend:true, target:false });
+  const toggle = (k) => setShow(s => ({ ...s, [k]: !s[k] }));
+  const target = 4000;
+  const toggles = [
+    { k:"totals", l:"Celkové body za den (×)" },
+    { k:"pph",    l:"Body / hodinu (○)" },
+    { k:"trend",  l:"Spojnice trendu" },
+    { k:"target", l:"Cílová hladina mise (" + target.toLocaleString("cs-CZ") + " b/den)" },
+  ];
+
+  return (
+    <div className="mise">
+      <Topbar active="comparison"/>
+      <div className="shell">
+        <SideNav active="comparison"/>
+        <div className="main">
+          <div className="pagehead">
+            <div className="left">
+              <h1>{t.comparison}</h1>
+              <div className="sub">Až 5 preklírů přes sebe na jednom milimetráku · 21.04 — 18.05.2026</div>
+            </div>
+            <div className="right">
+              <Seg items={[{id:"d",label:t.day},{id:"w",label:t.week},{id:"m",label:t.month}]} value="m"/>
+              <button className="btn"><Icon name="printer" size={14}/>{t.print}</button>
+            </div>
+          </div>
+
+          <div style={{flex:1,minHeight:0,display:"grid",gridTemplateColumns:"260px 1fr",gap:0}}>
+            <div style={{borderRight:"1px solid var(--hair)",background:"var(--surface)",padding:"16px 14px",overflow:"auto"}}>
+              <h4>Preklíři v porovnání</h4>
+              <div style={{display:"flex",flexDirection:"column",gap:8,marginTop:10}}>
+                {picks.map((p, i) => {
+                  const stats = periodStats(p.series);
+                  return (
+                    <div key={p.id} style={{
+                      border:"1px solid var(--hair)",borderRadius:9,padding:"10px 12px",background:"var(--surface-2)",
+                      borderLeft:"3px solid " + p.color
+                    }}>
+                      <div style={{display:"flex",alignItems:"center",gap:10}}>
+                        <div className="ava xs">{p.initials}</div>
+                        <div style={{flex:1,minWidth:0}}>
+                          <div style={{fontWeight:500,fontSize:13}}>{p.name}</div>
+                          <div className="mono" style={{fontSize:11,color:"var(--muted)"}}>ø {stats.avg.toLocaleString("cs-CZ")} b · {stats.days} dní</div>
+                        </div>
+                        <button className="btn sm ghost"><Icon name="x" size={12}/></button>
+                      </div>
+                    </div>
+                  );
+                })}
+                <button className="btn sm" style={{justifyContent:"center",borderStyle:"dashed"}}>
+                  <Icon name="plus" size={12}/>Přidat preklíra
+                </button>
+              </div>
+
+              <div className="div"/>
+
+              <h4>Zobrazit</h4>
+              <div style={{display:"flex",flexDirection:"column",gap:8,marginTop:8}}>
+                {toggles.map(it => (
+                  <label key={it.k} style={{display:"flex",alignItems:"center",gap:8,fontSize:13,color:"var(--ink-2)",cursor:"pointer"}}>
+                    <input type="checkbox" checked={show[it.k]} onChange={() => toggle(it.k)}/>{it.l}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div style={{padding:"18px 24px",display:"flex",flexDirection:"column",minHeight:0,gap:12}}>
+              <div className="card" style={{flex:1,display:"flex",flexDirection:"column",minHeight:0}}>
+                <div className="hd">
+                  <h2>{t.studyPoints} — porovnání</h2>
+                  <div className="legend">
+                    {picks.map(p => (
+                      <span key={p.id} className="sw">
+                        <span style={{display:"inline-block",width:14,height:2,background:p.color,borderRadius:1}}/>{p.initials}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="bd" style={{flex:1,minHeight:0}}>
+                  <CompareGraph picks={picks} show={show} target={target}/>
+                </div>
+              </div>
+
+              <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12}}>
+                {picks.map(p => {
+                  const stats = periodStats(p.series);
+                  return (
+                    <div key={p.id} className="card" style={{borderTop:"3px solid " + p.color,borderTopLeftRadius:0,borderTopRightRadius:0}}>
+                      <div className="bd" style={{display:"flex",flexDirection:"column",gap:8}}>
+                        <div style={{display:"flex",alignItems:"center",gap:10}}>
+                          <div className="ava">{p.initials}</div>
+                          <div>
+                            <div style={{fontWeight:600,fontSize:14}}>{p.name}</div>
+                            <div style={{fontSize:11,color:"var(--muted)"}}>{stats.days} dní v misi</div>
+                          </div>
+                        </div>
+                        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+                          <KV lbl={t.avg} val={stats.avg.toLocaleString("cs-CZ")}/>
+                          <KV lbl="Nejlepší" val={stats.best.toLocaleString("cs-CZ")}/>
+                          <KV lbl="Poslední" val={stats.last.toLocaleString("cs-CZ")}/>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CompareGraph({ picks, show, target = 4000 }) {
+  const s = show || { totals:true, pph:true, trend:true, target:false };
+  const width = 1000, height = 460;
+  const padL = 64, padR = 72, padT = 28, padB = 56;
+  const plotW = width - padL - padR, plotH = height - padT - padB;
+  const leftMax = 7000, rightMax = 2000;
+  const maxN = Math.max.apply(null, picks.map(p => p.series.length));
+  const xs = i => padL + ((i + 0.5) / maxN) * plotW;
+  const yLeft = v => padT + plotH - (v / leftMax) * plotH;
+  const yRight = v => padT + plotH - (v / rightMax) * plotH;
+  const cmX = plotW / 14, cmY = plotH / 7;
+
+  return (
+    <div className="paper flat" style={{width:"100%",height:"100%"}}>
+      <svg width="100%" height="100%" viewBox={"0 0 " + width + " " + height} preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="mmGrid2" patternUnits="userSpaceOnUse" width={cmX} height={cmY} x={padL} y={padT}>
+            {Array.from({length: 9}, (_, i) => i + 1).map(i => (
+              <React.Fragment key={i}>
+                <line x1={i*cmX/10} y1={0} x2={i*cmX/10} y2={cmY} stroke="var(--grid-minor)" strokeWidth={0.5}/>
+                <line x1={0} y1={i*cmY/10} x2={cmX} y2={i*cmY/10} stroke="var(--grid-minor)" strokeWidth={0.5}/>
+              </React.Fragment>
+            ))}
+            <line x1={cmX/2} y1={0} x2={cmX/2} y2={cmY} stroke="var(--grid-mid)" strokeWidth={0.6}/>
+            <line x1={0} y1={cmY/2} x2={cmX} y2={cmY/2} stroke="var(--grid-mid)" strokeWidth={0.6}/>
+            <line x1={0} y1={0} x2={cmX} y2={0} stroke="var(--grid-major)" strokeWidth={0.9}/>
+            <line x1={0} y1={0} x2={0} y2={cmY} stroke="var(--grid-major)" strokeWidth={0.9}/>
+          </pattern>
+        </defs>
+        <rect x={padL} y={padT} width={plotW} height={plotH} fill="url(#mmGrid2)"/>
+        <rect x={padL} y={padT} width={plotW} height={plotH} fill="none" stroke="var(--ink)" strokeOpacity="0.55"/>
+
+        {[0,1000,2000,3000,4000,5000,6000,7000].map(v => (
+          <text key={"L"+v} x={padL-8} y={yLeft(v)+4} textAnchor="end" fontFamily="Geist Mono,monospace" fontSize="10.5" fill="var(--muted)">{v.toLocaleString("cs-CZ")}</text>
+        ))}
+        {[0,500,1000,1500,2000].map(v => (
+          <text key={"R"+v} x={padL+plotW+8} y={yRight(v)+4} textAnchor="start" fontFamily="Geist Mono,monospace" fontSize="10.5" fill="var(--muted)">{v.toLocaleString("cs-CZ")}</text>
+        ))}
+        {Array.from({length:maxN}).map((_, i) => (
+          <text key={"x"+i} x={xs(i)} y={padT+plotH+18} textAnchor="middle" fontFamily="Geist Mono,monospace" fontSize="10.5" fill="var(--muted)">
+            {formatDateCs(picks[0].series[i % picks[0].series.length].date, {short:true})}
+          </text>
+        ))}
+
+        {s.target && (
+          <g>
+            <line x1={padL} y1={yLeft(target)} x2={padL+plotW} y2={yLeft(target)}
+                  stroke="var(--gold)" strokeWidth="1.4" strokeDasharray="6 4" opacity="0.85"/>
+            <text x={padL+plotW-6} y={yLeft(target)-6} textAnchor="end"
+                  fontFamily="Geist Mono,monospace" fontSize="10.5" fill="var(--gold)" fontWeight="500">
+              cíl mise · {target.toLocaleString("cs-CZ")} b/den
+            </text>
+          </g>
+        )}
+
+        {picks.map((p) => {
+          const pts = p.series.map((sr, i) => [xs(i), yLeft(sr.totalPoints)]);
+          return (
+            <g key={p.id}>
+              {s.trend && s.totals && (
+                <polyline fill="none" stroke={p.color} strokeWidth="1.8"
+                          points={pts.map(([x,y])=>x+","+y).join(" ")}/>
+              )}
+              {s.trend && s.pph && (
+                <polyline fill="none" stroke={p.color} strokeWidth="1.4" strokeDasharray="4 3" opacity="0.75"
+                          points={p.series.map((sr,i)=>xs(i)+","+yRight(sr.perHour)).join(" ")}/>
+              )}
+              {s.totals && pts.map(([x,y], i) => (
+                <g key={"c"+i}>
+                  <line x1={x-4} y1={y-4} x2={x+4} y2={y+4} stroke={p.color} strokeWidth="1.8"/>
+                  <line x1={x-4} y1={y+4} x2={x+4} y2={y-4} stroke={p.color} strokeWidth="1.8"/>
+                </g>
+              ))}
+              {s.pph && p.series.map((sr, i) => (
+                <circle key={"o"+i} cx={xs(i)} cy={yRight(sr.perHour)} r="3.8" fill="var(--surface)" stroke={p.color} strokeWidth="1.6"/>
+              ))}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/* ---------- Settings ---------- */
+const SETTINGS_SECTIONS = [
+  { id:"mise",    icon:"house",    label:"Mise",                sub:"Název, adresa, vedoucí, cíl bodů / den" },
+  { id:"rooms",   icon:"book",     label:"Kurzovní místnosti",  sub:"Místnosti, kapacity a výchozí supervizor" },
+  { id:"graph",   icon:"chart",    label:"Parametry grafu",     sub:"Osy, barvy trendu, prvky milimetráku" },
+  { id:"users",   icon:"users",    label:"Uživatelé a role",    sub:"Vedoucí, supervizoři, preklíři" },
+  { id:"courses", icon:"book",     label:"Kurzy / akce",        sub:"Katalog dostupných kurzů a cílů" },
+  { id:"export",  icon:"printer",  label:"Export & tisk",       sub:"Formáty, tisk milimetráku, auto-export" },
+  { id:"lang",    icon:"settings", label:"Jazyk a lokalizace",  sub:"Jazyk UI, formáty datumů a čísel" },
+];
+
+function Settings() {
+  const t = useT();
+  const [section, setSection] = React.useState("mise");
+  const meta = SETTINGS_SECTIONS.find(s => s.id === section) || SETTINGS_SECTIONS[0];
+
+  return (
+    <div className="mise">
+      <Topbar active="settings"/>
+      <div className="shell">
+        <SideNav active="settings"/>
+        <div className="main">
+          <div className="pagehead">
+            <div className="left">
+              <h1>{t.settings}</h1>
+              <div className="sub">{meta.label} · {meta.sub}</div>
+            </div>
+            <div className="right">
+              <button className="btn primary"><Icon name="check" size={14}/>Uložit</button>
+            </div>
+          </div>
+
+          <div className="settings-shell">
+            <aside className="settings-nav">
+              {SETTINGS_SECTIONS.map(s => (
+                <a key={s.id}
+                   className={section === s.id ? "active" : ""}
+                   onClick={() => setSection(s.id)}>
+                  <Icon name={s.icon} size={14}/><span>{s.label}</span>
+                </a>
+              ))}
+            </aside>
+
+            <div className="settings-scroll">
+              <div className="settings-content">
+                {section === "mise"    && <SettingsMise/>}
+                {section === "rooms"   && <SettingsRooms/>}
+                {section === "graph"   && <SettingsGraph/>}
+                {section === "users"   && <SettingsUsers/>}
+                {section === "courses" && <SettingsCourses/>}
+                {section === "export"  && <SettingsExport/>}
+                {section === "lang"    && <SettingsLang/>}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SettingsMise() {
+  return (
+    <div className="card">
+      <div className="hd"><h2>Identifikace mise</h2><span className="cap">zobrazí se v hlavičce a tisku</span></div>
+      <div className="bd" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+        <div className="field"><label>Název mise</label><input className="input" defaultValue="Mise Brno"/></div>
+        <div className="field"><label>Zkratka</label><input className="input mono" defaultValue="MBR"/></div>
+        <div className="field"><label>Adresa</label><input className="input" defaultValue="Brno"/></div>
+        <div className="field"><label>Vedoucí mise</label><input className="input" defaultValue="Tomáš Novák"/></div>
+        <div className="field"><label>Web</label><input className="input mono" defaultValue="mise-brno.cz"/></div>
+        <div className="field"><label>Kontaktní telefon</label><input className="input mono" defaultValue="+420 545 000 000"/></div>
+        <div className="field" style={{gridColumn:"1 / -1"}}>
+          <label>Cíl bodů / den (mise)</label>
+          <div style={{display:"flex",gap:10,alignItems:"center"}}>
+            <input className="input mono" type="number" defaultValue="4000" style={{width:140}}/>
+            <input type="range" min="500" max="7000" step="100" defaultValue="4000" style={{flex:1}}/>
+            <span className="mono" style={{color:"var(--muted)",fontSize:12,width:80}}>bodů / den</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SettingsRooms() {
+  const rooms = [
+    { id:"a", name:"Kurzovní místnost A", cap:12, sup:"T. Novák" },
+    { id:"b", name:"Kurzovní místnost B", cap:8,  sup:"J. Novotný" },
+  ];
+  return (
+    <div className="card">
+      <div className="hd">
+        <h2>Kurzovní místnosti</h2>
+        <button className="btn sm"><Icon name="plus" size={12}/>Přidat místnost</button>
+      </div>
+      <table className="t">
+        <thead><tr><th>Místnost</th><th>Kapacita</th><th>Výchozí supervizor</th><th>Stav</th><th></th></tr></thead>
+        <tbody>
+          {rooms.map(r => (
+            <tr key={r.id}>
+              <td>
+                <div style={{display:"flex",alignItems:"center",gap:10}}>
+                  <Icon name="house" size={14} style={{color:"var(--muted)"}}/>
+                  <span style={{fontWeight:500}}>{r.name}</span>
+                </div>
+              </td>
+              <td className="num">{r.cap} pracovišť</td>
+              <td className="muted">{r.sup}</td>
+              <td><span className="badge up">Aktivní</span></td>
+              <td><button className="btn sm ghost"><Icon name="pencil" size={12}/></button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SettingsGraph() {
+  const toggles = [
+    ["Spojnice trendu mezi dny",                true],
+    ["Body / hod přerušovanou čarou (○)",       true],
+    ["Hladina cíle mise jako vodorovná čára",   false],
+    ["Označit dnešní den vertikální linkou",    true],
+  ];
+  return (
+    <>
+      <div className="card">
+        <div className="hd"><h2>Parametry milimetráku</h2><span className="cap">měřítka a vizuální nastavení</span></div>
+        <div className="bd" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+          <div className="field">
+            <label>Levá osa Y · rozsah</label>
+            <div style={{display:"flex",gap:6,alignItems:"center"}}>
+              <input className="input mono" defaultValue="0"/>
+              <span className="cap">až</span>
+              <input className="input mono" defaultValue="7000"/>
+              <span className="cap">bodů</span>
+            </div>
+          </div>
+          <div className="field">
+            <label>Pravá osa Y · rozsah</label>
+            <div style={{display:"flex",gap:6,alignItems:"center"}}>
+              <input className="input mono" defaultValue="0"/>
+              <span className="cap">až</span>
+              <input className="input mono" defaultValue="2000"/>
+              <span className="cap">b/hod</span>
+            </div>
+          </div>
+          <div className="field">
+            <label>Barva trendu stoupá</label>
+            <div style={{display:"flex",gap:6,alignItems:"center"}}>
+              <span style={{width:22,height:22,background:"var(--up)",borderRadius:5,border:"1px solid var(--hair)"}}/>
+              <input className="input mono" defaultValue="#1d4ed8"/>
+            </div>
+          </div>
+          <div className="field">
+            <label>Barva trendu klesá</label>
+            <div style={{display:"flex",gap:6,alignItems:"center"}}>
+              <span style={{width:22,height:22,background:"var(--down)",borderRadius:5,border:"1px solid var(--hair)"}}/>
+              <input className="input mono" defaultValue="#b91c3c"/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="hd"><h2>Zobrazení</h2><span className="cap">co se v grafu vykresluje</span></div>
+        <div className="bd" style={{display:"flex",flexDirection:"column",gap:10}}>
+          {toggles.map(([l, d], i) => (
+            <label key={i} style={{display:"flex",alignItems:"center",gap:10,fontSize:13,color:"var(--ink-2)"}}>
+              <input type="checkbox" defaultChecked={d}/>{l}
+            </label>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+const INITIAL_USERS = [
+  { id:1, name:"Tomáš Novák",      role:"Vedoucí mise", email:"t.novak@mise-brno.cz",     active:true  },
+  { id:2, name:"Jan Novotný",      role:"Supervisor",   email:"j.novotny@mise-brno.cz",   active:true  },
+  { id:3, name:"Klára Růžičková",  role:"Účetní",       email:"k.ruzickova@mise-brno.cz", active:false },
+  { id:4, name:"Jana Procházková", role:"Preklír",      email:"—",                        active:true  },
+  { id:5, name:"Petr Svoboda",     role:"Preklír",      email:"—",                        active:true  },
+];
+
+const USER_ROLES = ["Vedoucí mise", "Supervisor", "Účetní", "Preklír"];
+
+const ROLE_DEFS = [
+  { role:"Vedoucí mise", gold:false, perms:[
+    "Plná správa mise včetně nastavení",
+    "Pozývat a spravovat uživatele",
+    "Schvalovat atestace kurzů",
+    "Číst a exportovat všechna data",
+  ]},
+  { role:"Supervisor", gold:false, perms:[
+    "Vést kurzovní místnost",
+    "Zapisovat denní záznamy preklírům",
+    "Atestovat kurzy a podepisovat zisky",
+    "Číst přehledy svých preklírů",
+  ]},
+  { role:"Účetní", gold:false, perms:[
+    "Číst přehledy mise a exporty",
+    "Spravovat platby a fakturaci",
+    "Bez práva editovat záznamy",
+  ]},
+  { role:"Preklír", gold:true, perms:[
+    "Vidět svůj milimetrák a zisky",
+    "Číst doporučený další krok",
+    "Stáhnout své atestace",
+  ]},
+];
+
+function initialsOf(name) {
+  return name.split(" ").map(s => s[0] || "").join("").slice(0, 2).toUpperCase();
+}
+
+function SettingsUsers() {
+  const [users, setUsers] = React.useState(INITIAL_USERS);
+  const [q, setQ] = React.useState("");
+  const [roleFilter, setRoleFilter] = React.useState("all");
+  const [editing, setEditing] = React.useState(null);
+  const [menuFor, setMenuFor] = React.useState(null);
+  const [confirmDel, setConfirmDel] = React.useState(null);
+
+  React.useEffect(() => {
+    if (!menuFor) return;
+    const off = (e) => {
+      if (!e.target.closest || !e.target.closest(".user-menu-wrap")) setMenuFor(null);
+    };
+    document.addEventListener("pointerdown", off);
+    return () => document.removeEventListener("pointerdown", off);
+  }, [menuFor]);
+
+  const filtered = users.filter(u => {
+    if (roleFilter !== "all" && u.role !== roleFilter) return false;
+    if (!q) return true;
+    const hay = (u.name + " " + u.email + " " + u.role).toLowerCase();
+    return hay.indexOf(q.toLowerCase()) !== -1;
+  });
+
+  const saveUser = (u) => {
+    if (u.id) setUsers(users.map(x => x.id === u.id ? { ...x, ...u } : x));
+    else      setUsers([...users, { ...u, id: Date.now(), active: true }]);
+    setEditing(null);
+  };
+  const deleteUser = (id) => { setUsers(users.filter(x => x.id !== id)); setConfirmDel(null); };
+  const toggleActive = (id) => setUsers(users.map(x => x.id === id ? { ...x, active: !x.active } : x));
+
+  const filterItems = [
+    { id:"all", label:"Vše (" + users.length + ")" },
+    ...USER_ROLES.map(r => ({ id:r, label: r + " (" + users.filter(u => u.role === r).length + ")" })),
+  ];
+
+  return (
+    <>
+      <div className="card">
+        <div className="hd" style={{flexWrap:"wrap",gap:10}}>
+          <h2 style={{flexShrink:0}}>Uživatelé a role</h2>
+          <div style={{display:"flex",alignItems:"center",gap:8,flex:1,minWidth:220,padding:"5px 10px",background:"var(--surface-2)",border:"1px solid var(--hair)",borderRadius:7}}>
+            <Icon name="search" size={13} style={{color:"var(--muted)"}}/>
+            <input
+              className="input"
+              style={{border:0,background:"transparent",padding:0,fontSize:12,flex:1}}
+              placeholder="Hledat podle jména, e-mailu nebo role…"
+              value={q} onChange={e => setQ(e.target.value)}
+            />
+            {q && (
+              <button className="btn sm ghost" style={{padding:"2px 6px"}} onClick={() => setQ("")} title="Vymazat">
+                <Icon name="x" size={12}/>
+              </button>
+            )}
+          </div>
+          <Seg items={filterItems} value={roleFilter} onChange={setRoleFilter} mono/>
+          <button className="btn primary sm" onClick={() => setEditing({})}>
+            <Icon name="plus" size={12}/>Pozvat uživatele
+          </button>
+        </div>
+        <table className="t">
+          <thead><tr><th style={{width:"32%"}}>Jméno</th><th>Role</th><th>E-mail</th><th>Stav</th><th></th></tr></thead>
+          <tbody>
+            {filtered.length === 0 && (
+              <tr><td colSpan="5" style={{padding:"24px 14px",textAlign:"center",color:"var(--muted)",fontSize:13}}>
+                Žádný uživatel neodpovídá filtrům.
+              </td></tr>
+            )}
+            {filtered.map(u => (
+              <tr key={u.id}>
+                <td>
+                  <div style={{display:"flex",alignItems:"center",gap:10}}>
+                    <div className="ava xs">{initialsOf(u.name)}</div>
+                    <span style={{fontWeight:500}}>{u.name}</span>
+                  </div>
+                </td>
+                <td><span className={"badge " + (u.role === "Preklír" ? "gold" : "neutral")}>{u.role}</span></td>
+                <td className="muted mono" style={{fontSize:12}}>{u.email || "—"}</td>
+                <td>
+                  <span className={"badge " + (u.active ? "up" : "down")}>
+                    {u.active ? "Aktivní" : "Neaktivní"}
+                  </span>
+                </td>
+                <td>
+                  <div className="user-menu-wrap">
+                    <button className="btn sm ghost"
+                            onClick={(e) => { e.stopPropagation(); setMenuFor(menuFor === u.id ? null : u.id); }}>
+                      <Icon name="dots" size={12}/>
+                    </button>
+                    {menuFor === u.id && (
+                      <div className="user-menu" onPointerDown={(e) => e.stopPropagation()}>
+                        <button onClick={() => { setMenuFor(null); setEditing(u); }}>
+                          <Icon name="pencil" size={12}/>Upravit
+                        </button>
+                        <button onClick={() => { setMenuFor(null); toggleActive(u.id); }}>
+                          <Icon name="eye" size={12}/>{u.active ? "Deaktivovat" : "Aktivovat"}
+                        </button>
+                        <hr/>
+                        <button className="danger" onClick={() => { setMenuFor(null); setConfirmDel(u); }}>
+                          <Icon name="trash" size={12}/>Smazat
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="card">
+        <div className="hd">
+          <h2>Definice rolí</h2>
+          <span className="cap">co která role smí v misi dělat</span>
+        </div>
+        <div className="bd">
+          <div className="role-grid">
+            {ROLE_DEFS.map(r => (
+              <div key={r.role} className={"role-card" + (r.gold ? " gold" : "")}>
+                <div className="role-card-head">
+                  <span className="role-card-name">{r.role}</span>
+                  <span className={"badge " + (r.gold ? "gold" : "neutral")}>
+                    {users.filter(u => u.role === r.role).length} uživatelů
+                  </span>
+                </div>
+                <div className="role-card-perms">
+                  <ul>{r.perms.map((p, i) => <li key={i}>{p}</li>)}</ul>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {editing && <UserModal user={editing} onSave={saveUser} onClose={() => setEditing(null)}/>}
+      {confirmDel && (
+        <ConfirmDeleteModal user={confirmDel} onConfirm={() => deleteUser(confirmDel.id)} onClose={() => setConfirmDel(null)}/>
+      )}
+    </>
+  );
+}
+
+function UserModal({ user, onSave, onClose }) {
+  const isNew = !user.id;
+  const [name, setName]     = React.useState(user.name  || "");
+  const [email, setEmail]   = React.useState(user.email && user.email !== "—" ? user.email : "");
+  const [role, setRole]     = React.useState(user.role  || "Supervisor");
+  const [active, setActive] = React.useState(user.active !== false);
+
+  React.useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [onClose]);
+
+  const submit = () => {
+    if (!name.trim()) return;
+    onSave({ ...user, name: name.trim(), email: email.trim() || "—", role, active });
+  };
+
+  return (
+    <div className="scrim" onClick={onClose}>
+      <div className="modal modal-sm" onClick={(e) => e.stopPropagation()}>
+        <div style={{padding:"18px 22px",borderBottom:"1px solid var(--hair)"}}>
+          <h2>{isNew ? "Pozvat uživatele" : "Upravit uživatele"}</h2>
+          <div style={{fontSize:12,color:"var(--muted)",marginTop:3}}>
+            {isNew
+              ? "Po uložení se odešle pozvánka na zadaný e-mail."
+              : "Změny se projeví okamžitě po uložení."}
+          </div>
+        </div>
+
+        <div style={{padding:"18px 22px",display:"flex",flexDirection:"column",gap:14}}>
+          <div className="field">
+            <label>Jméno a příjmení</label>
+            <input className="input" value={name} onChange={e => setName(e.target.value)} autoFocus
+                   placeholder="např. Anna Nováková"/>
+          </div>
+          <div className="field">
+            <label>E-mail</label>
+            <input className="input mono" value={email} onChange={e => setEmail(e.target.value)}
+                   placeholder={role === "Preklír" ? "volitelné (preklír nemusí mít účet)" : "jmeno@mise-brno.cz"}/>
+          </div>
+          <div className="field">
+            <label>Role</label>
+            <select className="select" value={role} onChange={e => setRole(e.target.value)}>
+              {USER_ROLES.map(r => <option key={r}>{r}</option>)}
+            </select>
+            <div className="cap" style={{marginTop:6,fontSize:11}}>
+              {ROLE_DEFS.find(rd => rd.role === role).perms[0]}
+            </div>
+          </div>
+          {!isNew && (
+            <label style={{display:"flex",alignItems:"center",gap:10,fontSize:13,color:"var(--ink-2)",cursor:"pointer"}}>
+              <input type="checkbox" checked={active} onChange={() => setActive(!active)}/>
+              Aktivní účet (může se přihlásit a používat aplikaci)
+            </label>
+          )}
+        </div>
+
+        <div style={{padding:"14px 22px",borderTop:"1px solid var(--hair)",display:"flex",justifyContent:"flex-end",gap:8}}>
+          <button className="btn" onClick={onClose}>Zrušit</button>
+          <button className="btn primary" onClick={submit} disabled={!name.trim()}>
+            <Icon name="check" size={14}/>
+            {isNew ? "Odeslat pozvánku" : "Uložit změny"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConfirmDeleteModal({ user, onConfirm, onClose }) {
+  React.useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div className="scrim" onClick={onClose}>
+      <div className="modal modal-sm" onClick={(e) => e.stopPropagation()}>
+        <div style={{padding:"22px 24px"}}>
+          <h2>Smazat uživatele?</h2>
+          <p style={{marginTop:10,fontSize:14,color:"var(--ink-2)",lineHeight:1.5}}>
+            Opravdu chcete smazat <b>{user.name}</b> ({user.role})?
+            {user.role === "Preklír" && " Záznamy preklíra zůstanou v misi, ale účet bude odebrán."}
+            {user.role !== "Preklír" && " Tato akce je nevratná."}
+          </p>
+        </div>
+        <div style={{padding:"14px 22px",borderTop:"1px solid var(--hair)",display:"flex",justifyContent:"flex-end",gap:8}}>
+          <button className="btn" onClick={onClose}>Zrušit</button>
+          <button className="btn" style={{background:"var(--down)",color:"#fff",borderColor:"var(--down)"}} onClick={onConfirm}>
+            <Icon name="trash" size={14}/>Smazat
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SettingsCourses() {
+  const courses = [
+    { name:"Personal Efficiency Course",        cat:"Personal", target:3000, length:"~17 dní" },
+    { name:"Success Through Communication",     cat:"Personal", target:3500, length:"~30 dní" },
+    { name:"Self-Analysis",                     cat:"Personal", target:4000, length:"~50 dní" },
+    { name:"HQS — Hubbard Qualified Scientologist", cat:"Training", target:4500, length:"~45 dní" },
+    { name:"Student Hat",                       cat:"Training", target:5000, length:"~60 dní" },
+    { name:"Pro TR's Course",                   cat:"Training", target:5500, length:"~30 dní" },
+    { name:"Method One Co-Audit",               cat:"Auditing", target:4000, length:"~40 dní" },
+  ];
+  const catCls = c => c === "Training" ? "gold" : "neutral";
+  return (
+    <div className="card">
+      <div className="hd">
+        <h2>Kurzy / akce</h2>
+        <button className="btn sm"><Icon name="plus" size={12}/>Přidat kurz</button>
+      </div>
+      <table className="t">
+        <thead><tr><th>Název</th><th>Kategorie</th><th style={{textAlign:"right"}}>Cíl bodů / den</th><th>Typická délka</th><th>Stav</th><th></th></tr></thead>
+        <tbody>
+          {courses.map((c, i) => (
+            <tr key={i}>
+              <td><span style={{fontWeight:500}}>{c.name}</span></td>
+              <td><span className={"badge " + catCls(c.cat)}>{c.cat}</span></td>
+              <td className="num">{c.target.toLocaleString("cs-CZ")}</td>
+              <td className="muted">{c.length}</td>
+              <td><span className="badge up">Aktivní</span></td>
+              <td><button className="btn sm ghost"><Icon name="pencil" size={12}/></button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SettingsExport() {
+  return (
+    <>
+      <div className="card">
+        <div className="hd"><h2>Tisk milimetráku</h2><span className="cap">výchozí nastavení tiskové sestavy</span></div>
+        <div className="bd" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+          <div className="field">
+            <label>Formát papíru</label>
+            <select className="select" defaultValue="A4">
+              <option>A4</option><option>A3</option><option>Letter</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Orientace</label>
+            <select className="select" defaultValue="landscape">
+              <option value="landscape">Na šířku</option>
+              <option value="portrait">Na výšku</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Měřítko grafu</label>
+            <div style={{display:"flex",gap:6,alignItems:"center"}}>
+              <span className="cap">1 cm =</span>
+              <input className="input mono" defaultValue="1000" style={{width:120}}/>
+              <span className="cap">bodů</span>
+            </div>
+          </div>
+          <div className="field">
+            <label>Barva</label>
+            <select className="select" defaultValue="color">
+              <option value="color">Barevně</option>
+              <option value="bw">Černobíle</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="hd"><h2>Datový export</h2><span className="cap">formáty pro stažení záznamů</span></div>
+        <div className="bd" style={{display:"flex",flexDirection:"column",gap:10}}>
+          {[
+            ["CSV — záznamy preklírů (jeden řádek = jeden den)", true],
+            ["PDF — tiskový milimetrák", true],
+            ["JSON — úplný export pro zálohu / migraci", false],
+          ].map(([l, d], i) => (
+            <label key={i} style={{display:"flex",alignItems:"center",gap:10,fontSize:13,color:"var(--ink-2)"}}>
+              <input type="checkbox" defaultChecked={d}/>{l}
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="hd"><h2>Automatický export</h2><span className="cap">zasílání reportů emailem</span></div>
+        <div className="bd" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+          <div className="field">
+            <label>Frekvence</label>
+            <select className="select" defaultValue="weekly">
+              <option value="off">Vypnuto</option>
+              <option value="daily">Denně (v 18:00)</option>
+              <option value="weekly">Týdně (neděle 18:00)</option>
+              <option value="monthly">Měsíčně (poslední den)</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Email příjemce</label>
+            <input className="input mono" defaultValue="t.novak@mise-brno.cz"/>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function SettingsLang() {
+  const nav = useNav();
+  const langCard = (id, name, desc) => (
+    <label style={{
+      flex:1,padding:"14px 16px",borderRadius:8,cursor:"pointer",
+      display:"flex",alignItems:"center",gap:10,
+      border:"1px solid " + (nav.lang === id ? "var(--ink)" : "var(--hair)"),
+      background: nav.lang === id ? "var(--surface-2)" : "var(--surface)",
+    }}>
+      <input type="radio" name="lang" checked={nav.lang === id} onChange={() => nav.setLang(id)}/>
+      <div>
+        <div style={{fontWeight:500}}>{name}</div>
+        <div style={{fontSize:11,color:"var(--muted)"}}>{desc}</div>
+      </div>
+    </label>
+  );
+  return (
+    <>
+      <div className="card">
+        <div className="hd"><h2>Jazyk</h2><span className="cap">jazyk uživatelského rozhraní</span></div>
+        <div className="bd" style={{display:"flex",gap:10}}>
+          {langCard("cs", "Čeština", "Výchozí jazyk mise")}
+          {langCard("en", "English", "Mission default language")}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="hd"><h2>Formáty</h2><span className="cap">datum, čísla, časové pásmo</span></div>
+        <div className="bd" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+          <div className="field">
+            <label>Formát data</label>
+            <select className="select" defaultValue="dmy-dot">
+              <option value="dmy-dot">DD.MM.YYYY (18.05.2026)</option>
+              <option value="ymd-dash">YYYY-MM-DD (2026-05-18)</option>
+              <option value="mdy-slash">MM/DD/YYYY (05/18/2026)</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Formát čísel</label>
+            <select className="select" defaultValue="cs">
+              <option value="cs">1 234,56 (cs-CZ)</option>
+              <option value="en">1,234.56 (en-US)</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>První den týdne</label>
+            <select className="select" defaultValue="mon">
+              <option value="mon">Pondělí</option>
+              <option value="sun">Neděle</option>
+            </select>
+          </div>
+          <div className="field">
+            <label>Časové pásmo</label>
+            <select className="select" defaultValue="prague">
+              <option value="prague">Europe/Prague (UTC+1 / UTC+2 v létě)</option>
+              <option value="utc">UTC</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ---------- Entry modal overlay ---------- */
+function EntryModalOverlay({ onClose }) {
+  const t = useT();
+  const [selectedIds, setSelectedIds] = React.useState(["p1"]);
+  const [arrived, setArrived] = React.useState("08:30");
+  const [leftT,   setLeftT]   = React.useState("15:45");
+  const [points,  setPoints]  = React.useState(5400);
+  const [course,  setCourse]  = React.useState("Self-Analysis");
+  const [supervisor, setSupervisor] = React.useState("T. Novák");
+  const [notes,   setNotes]   = React.useState("Klient prošel kapitolami 4–6.");
+  const [breaksMin, setBreaksMin] = React.useState(45);
+  const netMin = Math.max(0, computeNetMinutes(arrived, leftT, breaksMin));
+  const netH = netMin / 60;
+  const pph = netH > 0 ? Math.round(points / netH / 50) * 50 : 0;
+  const grossMin = computeNetMinutes(arrived, leftT, 0);
+
+  const selected = selectedIds.map(id => PRECLEARS.find(x => x.id === id)).filter(Boolean);
+  const primary = selected[0] || PRECLEARS[0];
+  const isPair = selected.length === 2;
+  const addStudent = (id) => {
+    if (!id || selectedIds.indexOf(id) !== -1 || selectedIds.length >= 2) return;
+    setSelectedIds([...selectedIds, id]);
+  };
+  const removeStudent = (id) => {
+    if (selectedIds.length <= 1) return;
+    setSelectedIds(selectedIds.filter(x => x !== id));
+  };
+
+  React.useEffect(() => {
+    const k = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", k);
+    return () => document.removeEventListener("keydown", k);
+  }, [onClose]);
+
+  return (
+    <div className="scrim" onClick={onClose}>
+      <div className="modal" onClick={(e)=>e.stopPropagation()}>
+        <div style={{padding:"18px 22px",borderBottom:"1px solid var(--hair)",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+          <div>
+            <h2>{t.newEntry}</h2>
+            <div style={{fontSize:12,color:"var(--muted)",marginTop:3}}>
+              {selected.map(p => p.name).join(" & ")} · {course}{isPair && " · dvojice"}
+            </div>
+          </div>
+          <button className="btn ghost" aria-label="close" onClick={onClose}><Icon name="x" size={16}/></button>
+        </div>
+
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:0,flex:1,minHeight:0,overflow:"hidden"}}>
+          <div style={{padding:"18px 22px",display:"flex",flexDirection:"column",gap:14,overflow:"auto",borderRight:"1px solid var(--hair)"}}>
+            <div className="field">
+              <label>Preklíři <span style={{textTransform:"none",letterSpacing:0,color:"var(--subtle)",fontSize:11,fontWeight:400,marginLeft:4}}>(1–2, dvojice má identický záznam)</span></label>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
+                {selected.map(p => (
+                  <span key={p.id} className="pc-chip">
+                    <span className="ava xs">{p.initials}</span>
+                    {p.name}
+                    {selectedIds.length > 1 && (
+                      <button className="chip-x" onClick={() => removeStudent(p.id)} title="Odebrat">
+                        <Icon name="x" size={10}/>
+                      </button>
+                    )}
+                  </span>
+                ))}
+                {selectedIds.length < 2 && (
+                  <select className="select" style={{width:"auto",minWidth:200,padding:"7px 11px"}}
+                          value="" onChange={e => addStudent(e.target.value)}>
+                    <option value="">+ Přidat partnera…</option>
+                    {PRECLEARS.filter(p => selectedIds.indexOf(p.id) === -1).map(p =>
+                      <option key={p.id} value={p.id}>{p.name} · {p.course}</option>
+                    )}
+                  </select>
+                )}
+              </div>
+              {isPair && (
+                <div className="pc-pair-hint">
+                  <Icon name="users" size={12} style={{color:"var(--gold)"}}/>
+                  Záznam se uloží jako 2 identické kopie — jedna pro každého preklíra v páru.
+                </div>
+              )}
+            </div>
+
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+              <div className="field">
+                <label>{t.date}</label>
+                <input className="input mono" defaultValue="18. 05. 2026"/>
+              </div>
+              <div className="field">
+                <label>{t.course}</label>
+                <select className="select" value={course} onChange={e=>setCourse(e.target.value)}>
+                  <option>Self-Analysis</option><option>HQS</option><option>Student Hat</option><option>Pro TR's</option>
+                </select>
+              </div>
+            </div>
+
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12}}>
+              <div className="field">
+                <label>{t.arrived}</label>
+                <input className="input mono" type="time" value={arrived} onChange={e=>setArrived(e.target.value)}/>
+              </div>
+              <div className="field">
+                <label>{t.left}</label>
+                <input className="input mono" type="time" value={leftT} onChange={e=>setLeftT(e.target.value)}/>
+              </div>
+              <div className="field">
+                <label>Přestávky navíc</label>
+                <input className="input mono" type="number" value={breaksMin} onChange={e=>setBreaksMin(Number(e.target.value)||0)} step="5"/>
+              </div>
+            </div>
+
+            <div className="field">
+              <label>{t.totalPoints}</label>
+              <div style={{position:"relative"}}>
+                <input className="input mono" type="number" value={points} onChange={e=>setPoints(Number(e.target.value)||0)} step="100" style={{paddingRight:80,fontSize:18,padding:"14px 14px"}}/>
+                <span className="mono" style={{position:"absolute",right:14,top:"50%",transform:"translateY(-50%)",color:"var(--muted)",fontSize:13}}>bodů</span>
+              </div>
+            </div>
+
+            <div className="field">
+              <label>{t.supervisor}</label>
+              <select className="select" value={supervisor} onChange={e=>setSupervisor(e.target.value)}>
+                <option>T. Novák</option><option>J. Novotný</option>
+              </select>
+            </div>
+
+            <div className="field">
+              <label>{t.notes}</label>
+              <textarea className="input" rows="3" value={notes} onChange={e=>setNotes(e.target.value)}/>
+            </div>
+          </div>
+
+          <div style={{padding:"18px 22px",background:"var(--surface-2)",display:"flex",flexDirection:"column",gap:12,overflow:"auto"}}>
+            <h4>Spočítáno automaticky</h4>
+
+            <div>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:6,fontSize:11,color:"var(--muted)"}}>
+                <span>{t.timeInMission}</span>
+                <span className="mono">{fmtMinutes(grossMin)} h hrubě</span>
+              </div>
+              <TimeBar arrived={arrived} left={leftT} breaks={breaksMin}/>
+            </div>
+
+            <div className="div" style={{margin:"6px 0"}}/>
+
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              <KV lbl="Hrubý čas (Od → Do)" val={fmtMinutes(grossMin)+" h"}/>
+              <KV lbl="Přestávky dle rozvrhu" val="45 min"/>
+              <KV lbl="Přestávky navíc" val={breaksMin+" min"}/>
+              <KV big lbl={t.netTime} val={fmtMinutes(netMin)+" h"}/>
+            </div>
+
+            <div className="div" style={{margin:"6px 0"}}/>
+
+            <h4>Vynese se na milimetrák</h4>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              <BigStat
+                lbl={t.totalDay}
+                val={points.toLocaleString("cs-CZ")}
+                sub={t.pointsShort}
+                glyph={<CrossGlyph/>}
+              />
+              <BigStat
+                lbl={t.calculatedPph}
+                val={pph.toLocaleString("cs-CZ")}
+                sub={t.pointsPerHourShort}
+                glyph={<CircleGlyph/>}
+              />
+            </div>
+
+            <div style={{border:"1px solid var(--hair)",borderRadius:8,padding:8,background:"var(--surface)"}}>
+              <div style={{fontSize:11,color:"var(--muted)",marginBottom:6}}>Náhled posledních 5 dní + dnešek</div>
+              <div style={{height:140}}>
+                <GraphPaper
+                  series={[...SAMPLE_SERIES.slice(-5), {
+                    date: new Date(2026,4,18),
+                    totalPoints: points,
+                    perHour: pph,
+                    arrived, left: leftT, breaks: breaksMin, course, supervisor,
+                  }]}
+                  width={420} height={160} compact flat highlightIndex={5}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{padding:"14px 22px",borderTop:"1px solid var(--hair)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <span className="cap">
+            {isPair
+              ? "uloží se 2× — pro " + selected[0].name + " i " + selected[1].name
+              : "změny se uloží do milimetráku okamžitě po uložení"}
+          </span>
+          <div style={{display:"flex",gap:8}}>
+            <button className="btn" onClick={onClose}>{t.cancel}</button>
+            <button className="btn primary" onClick={onClose}>
+              <Icon name="check" size={14}/>
+              {isPair ? "Uložit 2× záznam" : t.save}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   My studies (student personal journey)
+   ============================================================ */
+function MyStudies() {
+  const t = useT();
+  const nav = useNav();
+  const student = { name: "Jana Procházková", initials: "JP", id: "PC-001", since: "září 2025", daysInMission: 217 };
+
+  const journey = [
+    {
+      id:"sthat", name:"Student Hat", status:"in-progress",
+      start:"20. 03. 2026", end:null, days:60,
+      win:"TR-0 mi otevřela, jak silně se odvracím od druhých. Začínám si toho všímat i mimo kurz.",
+    },
+    {
+      id:"hqs", name:"HQS — Hubbard Qualified Scientologist", status:"done",
+      start:"01. 02. 2026", end:"15. 03. 2026", days:43,
+      win:"Naučila jsem se dělat asistence — moje sestra po pádu z kola byla za hodinu bez bolesti.",
+    },
+    {
+      id:"selfan", name:"Self-Analysis (sebezpyt)", status:"done",
+      start:"01. 12. 2025", end:"20. 01. 2026", days:51,
+      win:"Vyplavily se mi vzpomínky, na které jsem dávno zapomněla. Cítím se lehčí, energie je víc.",
+    },
+    {
+      id:"stcc", name:"Success Through Communication", status:"done",
+      start:"05. 10. 2025", end:"12. 11. 2025", days:38,
+      win:"Konečně se nebojím podívat lidem do očí. V práci si mě začali víc všímat.",
+    },
+    {
+      id:"pec", name:"Personal Efficiency Course", status:"done",
+      start:"15. 09. 2025", end:"02. 10. 2025", days:17,
+      win:"Pochopila jsem trojúhelník ARC a hned jej použila v komunikaci s mámou — všechno se uvolnilo.",
+    },
+  ];
+
+  const done       = journey.filter(j => j.status === "done").length;
+  const inProgress = journey.filter(j => j.status === "in-progress").length;
+  const planned    = 1;
+
+  const STATUS = {
+    "done":        { label:"Dokončeno",   cls:"neutral" },
+    "in-progress": { label:"Probíhá",     cls:"gold" },
+    "planned":     { label:"Naplánováno", cls:"neutral" },
+  };
+
+  return (
+    <div className="mise">
+      <Topbar active="my-studies"/>
+      <div className="shell">
+        <SideNav active=""/>
+        <div className="main">
+          <div className="pagehead">
+            <div className="left" style={{display:"flex",alignItems:"center",gap:14}}>
+              <div className="ava lg">{student.initials}</div>
+              <div>
+                <h1>{t.myStudies}</h1>
+                <div className="sub">{student.name} · v misi {student.daysInMission} dní · cesta po mostu</div>
+              </div>
+            </div>
+            <div className="right">
+              <button className="btn" onClick={() => nav.setScreen("preclears")}><Icon name="chart" size={14}/>Otevřít milimetrák</button>
+              <button className="btn primary" onClick={nav.openEntry}><Icon name="plus" size={14}/>{t.addEntry}</button>
+            </div>
+          </div>
+
+          <div className="ms-body">
+            {/* KPI strip */}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}}>
+              <Kpi lbl="Dokončeno"      val={String(done)}                  sub=" kurzů" delta={{kind:"up",val:"+1 / měs."}}/>
+              <Kpi lbl="Probíhá"        val={String(inProgress)}            sub=" kurz"/>
+              <Kpi lbl="Naplánováno"    val={String(planned)}               sub=" kurz"/>
+              <Kpi lbl="Studijních dní" val={String(student.daysInMission)} sub=" celkem"/>
+              <Kpi lbl="Body celkem"    val="78 320"                        sub=" b"/>
+            </div>
+
+            {/* Recommended next step */}
+            <div className="next-step">
+              <div className="next-step-head">
+                <div className="next-step-icon"><Icon name="target" size={22}/></div>
+                <div className="next-step-head-text">
+                  <div className="next-step-eyebrow"><Icon name="arrowU" size={11}/>Doporučený další krok</div>
+                  <div className="next-step-title">Dokončit Student Hat</div>
+                </div>
+                <div className="next-step-cta">
+                  <button className="btn"><Icon name="calendar" size={14}/>Naplánovat</button>
+                  <button className="btn primary"><Icon name="book" size={14}/>Otevřít kurz</button>
+                </div>
+              </div>
+
+              <div className="next-step-progress">
+                <div className="next-step-progress-track">
+                  <div className="next-step-progress-fill" style={{width:"73%"}}/>
+                </div>
+                <span className="next-step-progress-label">73 % · kapitola 12 / 16</span>
+              </div>
+
+              <div className="next-step-stats">
+                <span><b>~3 dny</b> do atestace</span>
+                <span className="sep">·</span>
+                <span><b>12 h</b> studia zbývá</span>
+                <span className="sep">·</span>
+                <span>cíl atestace <b className="mono">28. 05. 2026</b></span>
+                <span className="sep">·</span>
+                <span>průměr posl. 7 dní <b className="mono">5 240 b/den</b> (nad cílem 4 500)</span>
+              </div>
+
+              <div className="next-step-desc">
+                Supervizor <b>T. Novák</b> doporučuje ještě <b>3 sezení po 4 hodinách</b> na demo glosáře (slova 142, 167, 203),
+                pak check-out a atestaci. Po dokončení postupujete na <b>Pro TR's Course</b> (~30 dní, cíl 5 500 b/den).
+              </div>
+            </div>
+
+            {/* Journey */}
+            <div className="card">
+              <div className="hd">
+                <h2>Studijní cesta</h2>
+                <span className="cap">od {student.since} · {done + inProgress} kroků zaznamenáno</span>
+              </div>
+              <div className="bd">
+                <div className="journey">
+                  {journey.map(step => {
+                    const st = STATUS[step.status];
+                    return (
+                      <div key={step.id} className={"step " + step.status}>
+                        <div className="step-head">
+                          <div className="step-name">
+                            {step.name}
+                            <span className={"badge " + st.cls}>{st.label}</span>
+                          </div>
+                          <div className="step-meta">
+                            {step.end
+                              ? step.start + " → " + step.end + " · " + step.days + " dní"
+                              : "Začátek " + step.start + " · " + step.days + " dní v kurzu"}
+                          </div>
+                        </div>
+                        {step.win && <div className="step-win">„{step.win}"</div>}
+                        <div className="step-actions">
+                          <button className="btn sm"><Icon name="eye" size={12}/>Detail kurzu</button>
+                          {step.status === "done" && (
+                            <button className="btn sm ghost"><Icon name="download" size={12}/>Atestace (PDF)</button>
+                          )}
+                          {step.status === "in-progress" && (
+                            <button className="btn sm ghost"><Icon name="pencil" size={12}/>Aktualizovat zisk</button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   Home (launcher)
+   ============================================================ */
+const USER = { name: "Tomáš Novák", first: "Tomáš", vocative: "Tomáši", initials: "TN", role: "Supervisor" };
+
+function tilesCount(n) {
+  const word = n === 1 ? "položka" : n < 5 ? "položky" : "položek";
+  return pad(n) + " " + word;
+}
+
+function Tile({ num, icon, title, desc, footer, dark, onClick }) {
+  return (
+    <button className={"tile" + (dark ? " dark" : "")} onClick={onClick}>
+      <div className="tile-top">
+        <div className="tile-icon"><Icon name={icon} size={16}/></div>
+        <div className="tile-num">{num}</div>
+      </div>
+      <div className="tile-title">{title}</div>
+      <div className="tile-desc">{desc}</div>
+      <div className="tile-spacer"/>
+      <div className="tile-foot">
+        <div className="tile-stat">{footer}</div>
+        <div className="tile-arrow">→</div>
+      </div>
+    </button>
+  );
+}
+
+function HomeHeroGraph() {
+  const series = SAMPLE_SERIES;
+  const w = 460, h = 200;
+  const padL = 36, padR = 14, padT = 18, padB = 28;
+  const plotW = w - padL - padR, plotH = h - padT - padB;
+  const totals = series.map(s => s.totalPoints);
+  const maxV = Math.max.apply(null, totals);
+  const minV = Math.min.apply(null, totals);
+  const xs = series.map((_, i) => padL + (i / Math.max(1, series.length - 1)) * plotW);
+  const y = v => padT + plotH - ((v - minV) / Math.max(1, maxV - minV)) * plotH;
+
+  const dateIdxs = [0, Math.round((series.length-1)*0.27), Math.round((series.length-1)*0.5), Math.round((series.length-1)*0.73), series.length-1];
+  const fmt = v => v.toLocaleString("cs-CZ") + " b";
+
+  return (
+    <svg width="100%" viewBox={"0 0 " + w + " " + h} preserveAspectRatio="xMidYMid meet" style={{display:"block"}}>
+      <line x1={padL} y1={padT} x2={padL+plotW} y2={padT} stroke="var(--hair)" strokeWidth="0.8"/>
+      <line x1={padL} y1={padT+plotH/2} x2={padL+plotW} y2={padT+plotH/2} stroke="var(--hair-2)" strokeWidth="0.8" strokeDasharray="2 3"/>
+      <line x1={padL} y1={padT+plotH} x2={padL+plotW} y2={padT+plotH} stroke="var(--hair)" strokeWidth="0.8"/>
+
+      <text x={padL-8} y={padT+4} textAnchor="end" fontFamily="Geist Mono,monospace" fontSize="10" fill="var(--muted)">{fmt(maxV)}</text>
+      <text x={padL-8} y={padT+plotH+3} textAnchor="end" fontFamily="Geist Mono,monospace" fontSize="10" fill="var(--muted)">{fmt(minV)}</text>
+
+      {dateIdxs.map(i => (
+        <text key={i} x={xs[i]} y={padT+plotH+18} textAnchor="middle" fontFamily="Geist Mono,monospace" fontSize="10" fill="var(--muted)">
+          {formatDateCs(series[i].date, {short:true})}
+        </text>
+      ))}
+
+      {series.slice(1).map((s, i) => {
+        const a = series[i], b = s;
+        const up = b.totalPoints >= a.totalPoints;
+        return (
+          <line key={i} x1={xs[i]} y1={y(a.totalPoints)} x2={xs[i+1]} y2={y(b.totalPoints)}
+                stroke={up ? "var(--up)" : "var(--down)"} strokeWidth="1.8" strokeLinecap="round"/>
+        );
+      })}
+
+      {series.map((s, i) => {
+        const up = i === 0 ? true : s.totalPoints >= series[i-1].totalPoints;
+        const c = i === 0 ? "var(--ink)" : (up ? "var(--up)" : "var(--down)");
+        const x = xs[i], yp = y(s.totalPoints);
+        return (
+          <g key={i}>
+            <line x1={x-4} y1={yp-4} x2={x+4} y2={yp+4} stroke={c} strokeWidth="1.8" strokeLinecap="round"/>
+            <line x1={x-4} y1={yp+4} x2={x+4} y2={yp-4} stroke={c} strokeWidth="1.8" strokeLinecap="round"/>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Home() {
+  const nav = useNav();
+  const now = new Date();
+  const hour = now.getHours();
+  const greeting =
+    hour < 5  ? "Dobrou noc" :
+    hour < 12 ? "Dobré ráno" :
+    hour < 18 ? "Dobré odpoledne" :
+                "Dobrý večer";
+  const months = ["LEDNA","ÚNORA","BŘEZNA","DUBNA","KVĚTNA","ČERVNA","ČERVENCE","SRPNA","ZÁŘÍ","ŘÍJNA","LISTOPADU","PROSINCE"];
+  const dateLabel = "MISE BRNO · " + now.getDate() + ". " + months[now.getMonth()] + " " + now.getFullYear();
+
+  const tiles = {
+    entry:      { num:"01", icon:"target",   title:"Spočítat studijní body", desc:"Rychlý denní záznam s živým přepočtem bodů na hodinu.",  footer:"≈ 30 s na záznam",     dark:true,  onClick: nav.openEntry },
+    my:         { num:"02", icon:"book",     title:"Mé studium",             desc:"Přehled tvých kurzů, atestace a doporučený další krok.", footer:"4 dokončené · 1 probíhá",          onClick: () => nav.setScreen("my-studies") },
+    dashboard:  { num:"03", icon:"house",    title:"Přehled kurzovky",           desc:"Souhrn všech preklírů — KPI, trend, milimetrák.",        footer:"12 preklírů · +6 % t/t",          onClick: () => nav.setScreen("dashboard") },
+    preclears:  { num:"04", icon:"users",    title:"Preklíři",               desc:"Detail preklíra: graf bodů a body/hod, denní záznamy.",  footer:"12 aktivních",                    onClick: () => nav.setScreen("preclears") },
+    schedule:   { num:"05", icon:"calendar", title:"Rozvrh kurzovky",        desc:"Dopolední a odpolední bloky, přestávky.",                footer:"po-so · 08:00–17:00",             onClick: () => nav.setScreen("schedule") },
+    comparison: { num:"06", icon:"chart",    title:"Porovnání",              desc:"Postav grafy preklírů vedle sebe.",                      footer:"až 6 řad",                        onClick: () => nav.setScreen("comparison") },
+    settings:   { num:"07", icon:"settings", title:"Nastavení mise",         desc:"Identifikace mise, parametry milimetráku, jazyk.",       footer:"15 polí",                         onClick: () => nav.setScreen("settings") },
+    users:      { num:"08", icon:"user",     title:"Uživatelé a role",       desc:"Vedoucí mise, supervizoři, sdílené šablony.",            footer:"5 uživatelů",                     onClick: () => nav.setScreen("settings") },
+  };
+
+  const sections = [
+    { title:"Pro studenty",   sub:"Záznam dne a vlastní milimetrák.",          items:[tiles.entry, tiles.my] },
+    { title:"Pro supervizora",sub:"Přehled celé mise a srovnání preklírů.",    items:[tiles.dashboard, tiles.preclears, tiles.schedule, tiles.comparison] },
+    { title:"Nastavení",      sub:"Mise, uživatelé a sdílené šablony.",        items:[tiles.settings, tiles.users] },
+  ];
+
+  return (
+    <div className="mise">
+      <Topbar active="home"/>
+      <div className="home-scroll">
+       <div className="home-wrap">
+        {/* Hero */}
+        <div className="hero-card">
+          <div className="hero-left">
+            <div className="hero-eyebrow">{dateLabel}</div>
+            <h1 className="hero-greet">{greeting}, {USER.vocative}.</h1>
+            <p className="hero-sub">
+              Kurzovka má dnes <b>7 preklírů</b>. Jana Procházková ve čtyřdenní šňůře nad 5 000 bodů, Tomáš Dvořák druhý den klesá.
+            </p>
+            <div className="hero-cta">
+              <button className="btn primary" onClick={nav.openEntry}><Icon name="plus" size={14}/>Nový denní záznam</button>
+              <button className="btn" onClick={()=>nav.setScreen("dashboard")}><Icon name="arrowR" size={14}/>Otevřít přehled kurzovky</button>
+            </div>
+          </div>
+          <div className="hero-right">
+            <HomeHeroGraph/>
+            <div className="hero-cap">průměr mise · posledních 14 dní</div>
+          </div>
+        </div>
+
+        {/* Sections */}
+        {sections.map(sec => (
+          <div key={sec.title}>
+            <div className="home-section-head">
+              <div>
+                <h2>{sec.title}</h2>
+                <div className="sub">{sec.sub}</div>
+              </div>
+              <div className="count">{tilesCount(sec.items.length)}</div>
+            </div>
+            <div className={"home-grid cols-" + sec.items.length}>
+              {sec.items.map(it => <Tile key={it.num} {...it}/>)}
+            </div>
+          </div>
+        ))}
+       </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   App
+   ============================================================ */
+function App() {
+  const [screen, setScreen] = React.useState("home");
+  const [selectedPreclearId, setSelectedPreclearId] = React.useState("p1");
+  const [entryOpen, setEntryOpen] = React.useState(false);
+  const [lang, setLang]     = React.useState("cs");
+
+  const openPreclear = React.useCallback((id) => {
+    if (id) setSelectedPreclearId(id);
+    setScreen("preclear");
+  }, []);
+
+  const api = React.useMemo(() => ({
+    screen, setScreen,
+    selectedPreclearId, setSelectedPreclearId,
+    openPreclear,
+    openEntry: () => setEntryOpen(true),
+    lang, setLang,
+  }), [screen, selectedPreclearId, openPreclear, lang]);
+
+  return (
+    <LangCtx.Provider value={lang}>
+      <NavCtx.Provider value={api}>
+        {screen === "home"        && <Home/>}
+        {screen === "dashboard"   && <Dashboard/>}
+        {screen === "preclears"   && <PreclearList/>}
+        {screen === "preclear"    && <PreclearV2/>}
+        {screen === "my-studies"  && <MyStudies/>}
+        {screen === "schedule"    && <Schedule/>}
+        {screen === "comparison"  && <Comparison/>}
+        {screen === "settings"    && <Settings/>}
+        {entryOpen && <EntryModalOverlay onClose={() => setEntryOpen(false)}/>}
+      </NavCtx.Provider>
+    </LangCtx.Provider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+
+</body>
+</html>
